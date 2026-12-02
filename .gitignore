@@ -33,6 +33,7 @@ www/*
 # Specific folder ignores
 .claude/plans/
 .claude/specs/
+.claude/designs/
 custom_components/
 __pycache__/
 *.pyc
