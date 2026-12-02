@@ -1,0 +1,98 @@
+######################################################################
+# -------------------------------------------------------------------
+# Network health - Counts and logs Nabu Casa remote connection drops
+#  so Companion app outages leave a record
+# -------------------------------------------------------------------
+# Signal: binary_sensor.remote_ui (Home Assistant Cloud). It drops
+#  whenever the Pi loses its outbound link, so it doubles as a probe of
+#  the Pi's own network connection.
+#
+# Why this exists: the Pi host device dropped remote_ui every 5-20 min 
+#  after about a day of uptime, and only a power cycle cleared it. The
+#  recorder keeps 3 days and the host journal less than 2, so evidence
+#  was gone before it could be read. The counter persists across 
+#  restarts. The logbook entries record how long each outage lasted.
+#
+# Only on -> off counts as a drop. "unavailable" happens on every HA
+#  restart and is not a network fault.
+# -------------------------------------------------------------------
+######################################################################
+counter:
+  remote_ui_drops:
+    name: Remote connection drops
+    icon: mdi:cloud-off-outline
+    restore: true
+
+sensor:
+  - platform: history_stats
+    name: Remote connection drops last hour
+    unique_id: remote_ui_drops_last_hour
+    entity_id: binary_sensor.remote_ui
+    state: "off"
+    type: count
+    start: "{{ now() - timedelta(hours=1) }}"
+    end: "{{ now() }}"
+
+automation:
+  - id: remote_ui_drop_logger
+    alias: Log remote connection drops
+    description: Counts each Nabu Casa disconnect and logs how long it lasted.
+    mode: queued
+    triggers:
+      - trigger: state
+        entity_id: binary_sensor.remote_ui
+        from: "on"
+        to: "off"
+        id: dropped
+      - trigger: state
+        entity_id: binary_sensor.remote_ui
+        from: "off"
+        to: "on"
+        id: restored
+    actions:
+      - choose:
+          - conditions:
+              - condition: trigger
+                id: dropped
+            sequence:
+              - action: counter.increment
+                target:
+                  entity_id: counter.remote_ui_drops
+              - action: logbook.log
+                data:
+                  name: Remote connection
+                  message: "dropped (drop #{{ states('counter.remote_ui_drops') | int(0) }})"
+                  entity_id: binary_sensor.remote_ui
+          - conditions:
+              - condition: trigger
+                id: restored
+            sequence:
+              - action: logbook.log
+                data:
+                  name: Remote connection
+                  message: >-
+                    restored after
+                    {{ (now() - trigger.from_state.last_changed).total_seconds() | round(0) | int(0) }} s
+                  entity_id: binary_sensor.remote_ui
+
+  - id: remote_ui_flapping_alert
+    alias: Alert when remote connection is flapping
+    description: >-
+      Raises a persistent notification when the remote connection drops 3+
+      times in an hour, the pattern that preceded the Dec 2026 outages.
+    mode: single
+    triggers:
+      - trigger: numeric_state
+        entity_id: sensor.remote_connection_drops_last_hour
+        above: 2
+    actions:
+      - action: persistent_notification.create
+        data:
+          notification_id: remote_ui_flapping
+          title: Remote connection is flapping
+          message: >-
+            The Nabu Casa connection dropped
+            {{ states('sensor.remote_connection_drops_last_hour') | int(0) }}
+            times in the last hour ({{ states('counter.remote_ui_drops') | int(0) }}
+            in total). The Pi's network link is unstable. Check its
+            connection or restart it.
