@@ -1,0 +1,241 @@
+######################################################################
+# -------------------------------------------------------------------
+# Calendar dashboard
+#  Family calendar in the Carbon theme: month, daily and the yearly to-do photo.
+#  Design: .claude/designs/2026-12-02-calendar-dashboard.md
+#  Read-only on purpose: Google Calendar events can't be edited from HA, so
+#  event management and the add-event button are off.
+#  Shared card settings and the calendar colours are YAML anchors below.
+#  Home's atomic-calendar card keeps its own CSS copy of the same colours.
+# -------------------------------------------------------------------
+######################################################################
+
+button_card_templates: !include components/button_card_templates.yaml
+views:
+  # --- Month ---------------------------------------------------------
+  - title: Month
+    path: month
+    icon: mdi:calendar
+    theme: Carbon
+    type: sections
+    max_columns: 4
+    sections:
+      - type: grid
+        column_span: 4
+        cards:
+          # Wide: month grid.
+          - &month
+            type: custom:daylight-calendar-card
+            entities: &calendars
+              - calendar.household
+              - calendar.kevin
+              - calendar.jordan
+              - calendar.travel
+              - calendar.birthdays
+              - calendar.holidays_in_united_states
+              - calendar.episodecalendar_com_2
+              - calendar.florida_gators_football
+              - calendar.florida_gators_men_s_basketball
+              - calendar.miami_dolphins
+            default_view: month
+            # --- shared settings (merged into every calendar card) ---
+            <<: &base
+              color_scheme: dark
+              # Header: no header_color, so the card's default var(--primary-color)
+              # applies. In Carbon that is #90caf9, the --wn-accent-blue value. The card
+              # picks dark header text for contrast on its own.
+              # Carbon overrides, injected into the card's own shadow root. This card
+              # renders no ha-card, so card_mod can't reach it. Selectors are from
+              # daylight-calendar-card v4.14.0; re-check them after a card update.
+              #  - --calendar-background is read before the card's forced dark slate.
+              #  - --calendar-grid-color: the light default (#e5e7eb) shows through
+              #    the 50%-opacity out-of-month cells as a grey block.
+              #  - dark mode hardcodes slate fills (#30363f..#3b434d) on cells and
+              #    headers; these rules use the same selectors, so, coming later, they win.
+              #  - dark mode also hardcodes a white date label and light button tints,
+              #    which ignore the header's contrast; use the card's own computed
+              #    --header-text-color / --header-control-* instead.
+              #  - back/next are 36px and Today ~32px: raise them to the 48px minimum.
+              uix:
+                style: |
+                  :host {
+                    --calendar-background: var(--wn-surface);
+                    --calendar-grid-color: var(--wn-border);
+                  }
+                  .calendar-container.dark-mode .week-standard-container,
+                  .calendar-container.dark-mode .day-cell,
+                  .calendar-container.dark-mode .day-header,
+                  .calendar-container.dark-mode .week-day-column,
+                  .calendar-container.dark-mode .week-day-header,
+                  .calendar-container.dark-mode .week-day-name,
+                  .calendar-container.dark-mode .week-day-date,
+                  .calendar-container.dark-mode .week-standard-day-column,
+                  .calendar-container.dark-mode .week-standard-day-header,
+                  .calendar-container.dark-mode .week-standard-day-name,
+                  .calendar-container.dark-mode .week-standard-day-date,
+                  .calendar-container.dark-mode .all-day-events,
+                  .calendar-container.dark-mode .day-time-slot,
+                  .calendar-container.dark-mode .time-slot-label,
+                  .calendar-container.dark-mode .empty-state {
+                    background: var(--wn-surface);
+                    color: var(--wn-text);
+                  }
+                  .calendar-container.dark-mode .day-cell:hover,
+                  .calendar-container.dark-mode .day-cell.other-month {
+                    background: var(--wn-surface-strong);
+                  }
+                  .calendar-container.dark-mode .month-year {
+                    color: var(--header-text-color);
+                  }
+                  .calendar-container.dark-mode .nav-button,
+                  .calendar-container.dark-mode .today-button {
+                    background: var(--header-control-bg);
+                    border-color: var(--header-control-border);
+                  }
+                  .calendar-container.dark-mode .nav-button:hover,
+                  .calendar-container.dark-mode .today-button:hover {
+                    background: var(--header-control-bg-hover);
+                  }
+                  .nav-button {
+                    width: var(--wn-touch-min);
+                    height: var(--wn-touch-min);
+                  }
+                  .today-button {
+                    min-height: var(--wn-touch-min);
+                  }
+              first_day_of_week: 0
+              week_days: [0, 1, 2, 3, 4, 5, 6]
+              enable_event_management: false
+              hide_add_event_button: true
+              hide_dark_mode_toggle: true
+              hide_calendars: true
+              hide_calendar_names: true
+              hide_event_calendar_bubble: true
+              hide_controls: false
+              hide_header: false
+              hide_navigation_buttons: false
+              # Each view has one job, so no view selector (also one less sub-48px target).
+              hide_view_selector: true
+              hide_year: true
+              compact_header: false
+              header_weather_sensor: weather.local_weather_tracker
+              event_color_mode: classic
+              event_font_size: 16
+              event_time_font_size: 14
+              show_event_location: false
+              hide_times_for_calendars:
+                - calendar.birthdays
+                - calendar.episodecalendar_com_2
+              calendar_names:
+                calendar.episodecalendar_com_2: TV Shows
+                calendar.florida_gators_football: Florida Football
+                calendar.florida_gators_men_s_basketball: Florida Basketball
+                calendar.holidays_in_united_states: Holidays
+                calendar.miami_dolphins: Miami Dolphins
+                calendar.garbage_collection: Garbage
+              # Calendar identity colours, so they stay literal.
+              colors:
+                calendar.household: "#f7dc6f"  # lint-ignore: hardcoded-color
+                calendar.kevin: "#007a00"  # lint-ignore: hardcoded-color
+                calendar.jordan: "#9caf88"  # lint-ignore: hardcoded-color
+                calendar.travel: "#ff9a78"  # lint-ignore: hardcoded-color
+                calendar.birthdays: "#696969"  # lint-ignore: hardcoded-color
+                calendar.holidays_in_united_states: "#c9215e"  # lint-ignore: hardcoded-color
+                calendar.episodecalendar_com_2: "#805d4c"  # lint-ignore: hardcoded-color
+                calendar.florida_gators_football: "#0021a5"  # lint-ignore: hardcoded-color
+                calendar.florida_gators_men_s_basketball: "#0021a5"  # lint-ignore: hardcoded-color
+                calendar.miami_dolphins: "#007078"  # lint-ignore: hardcoded-color
+                calendar.garbage_collection: "#7e57c2"  # lint-ignore: hardcoded-color
+            grid_options:
+              columns: full
+              rows: auto
+            visibility:
+              - condition: screen
+                media_query: "(min-width: 1024px)"
+          # Narrow: a month grid is unreadable at 384px, so an agenda instead. The
+          # card's agenda always starts today and back/next page by its span, so 31
+          # days makes it page roughly a month at a time (Daily's Upcoming is 14).
+          - <<: *month
+            default_view: agenda
+            rolling_days_agenda: 31
+            agenda_compact_events: true
+            visibility:
+              - condition: screen
+                media_query: "(max-width: 1023px)"
+
+  # --- Daily ---------------------------------------------------------
+  - title: Daily
+    path: daily
+    icon: mdi:white-balance-sunny
+    theme: Carbon
+    type: sections
+    max_columns: 4
+    sections:
+      # Wide only: the 7-day grid needs ~1170px, so it spans 3 columns.
+      - type: grid
+        column_span: 3
+        visibility:
+          - condition: screen
+            media_query: "(min-width: 1024px)"
+        cards:
+          # This week's schedule.
+          - type: custom:daylight-calendar-card
+            title: This Week
+            entities: &calendars_daily
+              - calendar.household
+              - calendar.kevin
+              - calendar.jordan
+              - calendar.travel
+              - calendar.birthdays
+              - calendar.holidays_in_united_states
+              - calendar.episodecalendar_com_2
+              - calendar.florida_gators_football
+              - calendar.florida_gators_men_s_basketball
+              - calendar.miami_dolphins
+              - calendar.garbage_collection
+            <<: *base
+            default_view: week-standard
+            week_start_hour: 8
+            week_end_hour: 22
+            compact_height: true
+            show_current_time_bar: true
+            grid_options:
+              columns: full
+              rows: auto
+      - type: grid
+        column_span: 1
+        cards:
+          - type: custom:daylight-calendar-card
+            # On the phone this is the whole view: it starts with today.
+            title: Upcoming Events
+            entities: *calendars_daily
+            <<: *base
+            default_view: agenda
+            hide_the_past: true
+            agenda_compact_events: true
+            # Only ever looks ahead, so no back/next.
+            hide_navigation_buttons: true
+            grid_options:
+              columns: full
+              rows: auto
+
+  # --- Yearly To-Do ----------------------------------------------------
+  - title: Yearly To-Do
+    path: yearly-to-do
+    icon: mdi:format-list-checks
+    theme: Carbon
+    type: sections
+    max_columns: 2
+    sections:
+      - type: grid
+        column_span: 2
+        cards:
+          - type: picture
+            image: /api/image/serve/ca45bfe016ccf61eded00f367e72c6b1/original
+            # Tap opens the full-size photo (too small to read on the phone).
+            tap_action:
+              action: url
+              url_path: /api/image/serve/ca45bfe016ccf61eded00f367e72c6b1/original
+            grid_options:
+              columns: full
+              rows: auto

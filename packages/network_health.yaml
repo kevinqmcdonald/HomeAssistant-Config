@@ -7,10 +7,10 @@
 #  whenever the Pi loses its outbound link, so it doubles as a probe of
 #  the Pi's own network connection.
 #
-# Why this exists: the Pi host device dropped remote_ui every 5-20 min 
+# Why this exists: the Pi host device dropped remote_ui every 5-20 min
 #  after about a day of uptime, and only a power cycle cleared it. The
 #  recorder keeps 3 days and the host journal less than 2, so evidence
-#  was gone before it could be read. The counter persists across 
+#  was gone before it could be read. The counter persists across
 #  restarts. The logbook entries record how long each outage lasted.
 #
 # Only on -> off counts as a drop. "unavailable" happens on every HA

@@ -372,7 +372,7 @@ sections:
               background: #F7DC6F; /* lint-ignore: hardcoded-color */
             }
             .event-title.cal-kevin {
-              background: #008c00; /* lint-ignore: hardcoded-color */
+              background: #007a00; /* lint-ignore: hardcoded-color */
             }
             .event-title.cal-jordan {
               background: #9CAF88; /* lint-ignore: hardcoded-color */
@@ -388,7 +388,7 @@ sections:
             }
             .event-title.cal-florida-gators-football,
             .event-title.cal-florida-gators-men-s-basketball {
-              background: #0000ff; /* lint-ignore: hardcoded-color */
+              background: #0021a5; /* lint-ignore: hardcoded-color */
             }
             .event-title.cal-episodecalendar-com-2 {
               background: #805d4c; /* lint-ignore: hardcoded-color */

@@ -16,13 +16,13 @@ Suggesting a new HACS install is allowed, but call it out explicitly as a new de
 | --- | --- | --- | --- |
 | `home-dashboard` (YAML: `dashboards/home.yaml`) | Home, Entertainment, Map, Deliveries (all sections) | `Carbon` (view-level) | Redesign of 2026-11-24. Not in storage: edit the YAML. |
 | `dashboard-security` | Overview, Cameras, Sensors & Health (all sections) | none set; hardcodes Warm Home colours (`#fefcf8`, `rgba(180,130,80,…)`) in ~40 `card_mod` blocks | Same Jinja dicts copy-pasted 3–4× per card. |
-| `dashboard-calendar` | Monthly (sections, no `path`), Daily (sidebar), Yearly To-Do (panel) | none | Calendar colours duplicated in `home-dashboard`'s atomic-calendar `card_mod`. |
+| `calendar-dashboard` (YAML: `dashboards/calendar.yaml`) | Month, Daily, Yearly To-Do (all sections) | `Carbon` (view-level) | Redesign of 2026-12-02. Read-only (Google Calendar can't be edited from HA). The calendar colours are also copied into `home-dashboard`'s atomic-calendar `card_mod`. The old storage `dashboard-calendar` is deleted after deploy. |
 
 ## Themes (`themes/`)
 
 | Theme | Source | Notes |
 | --- | --- | --- |
-| **Carbon** | repo (`themes/carbon.yaml`) | **The house theme** (since 2026-12-02): dark-only, CSS carbon-fiber background, opaque Material dark cards, Roboto, blue primary with amber for "on". All tokens (`--wn-*`) are listed in the style guide. Applied to `home-dashboard` (view-level); the other dashboards switch over during the redesign. |
+| **Carbon** | repo (`themes/carbon.yaml`) | **The house theme** (since 2026-12-02): dark-only, CSS carbon-fiber background, opaque Material dark cards, Roboto, blue primary with amber for "on". All tokens (`--wn-*`) are listed in the style guide. Applied to `home-dashboard` and `calendar-dashboard` (view-level); `dashboard-security` switches over in its redesign. |
 | Walnut | repo (`themes/walnut.yaml`) | House theme 2026-11-23 to 2026-12-02: walnut photo, frosted tiles, Inter. Kept for rollback; it defines the same `--wn-*` tokens. |
 | Warm Home | repo | Being replaced by Carbon. Hardcoded into `dashboard-security`'s `card_mod` until its redesign. |
 | Luxury Gold, Material You, Soft Pastel | repo | Unused. |
@@ -87,7 +87,7 @@ only where no alternative exists, and expect it to look "off-theme".
 | --- | --- | --- | --- | --- |
 | advanced-camera-card | `custom:advanced-camera-card` | v8.2.0 | D | No (Security uses `picture-entity`). |
 | atomic-calendar-revive | `custom:atomic-calendar-revive` | v10.3.1 | D | Home view, styled with large card_mod block. |
-| daylight-calendar-card | `custom:daylight-calendar-card` (file `skylight-calendar-card.js`) | v4.14.0 (v5.0.0 pending — major) | C | Calendar dashboard ×3. |
+| daylight-calendar-card | `custom:daylight-calendar-card` (file `skylight-calendar-card.js`) | v4.14.0 (v5.0.0 pending — major) | C | Calendar dashboard ×4. Renders no `ha-card`, so card_mod can't reach it. It is styled through its own `uix.style` option (CSS injected into its shadow root), with Carbon overrides built from v4.14.0 selectors. Re-check them after updating the card. `color_scheme: dark` forces a slate palette, which `--calendar-background` overrides. |
 | TrashCard | `custom:trash-card` | 2.4.7 | A (Mushroom-based) | Home. |
 | simple-timer-card | `custom:simple-timer-card` | v2.9.1 (2.9.2 pending) | C | Home (Alexa timers). |
 | SpotifyPlus card | `custom:spotifyplus-card` | v1.0.77 | D | Entertainment popup. |
