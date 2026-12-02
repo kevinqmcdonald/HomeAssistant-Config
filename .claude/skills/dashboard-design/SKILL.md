@@ -19,8 +19,8 @@ that view's current config (`ha_config_get_dashboard(url_path=..., view_path=...
 names the entities and card settings already in use.
 
 A mockup's colours and fonts are **not** a request for a different theme. The theme is
-Walnut (dark wood, frosted tiles, white sans-serif, blue/gold/tan). Read the mockup for
-its layout, content and interactions. Only treat its visual style as a theme request if
+Carbon (carbon-fiber background, opaque Material dark cards, Roboto, blue
+primary, amber for "on"). Read the mockup for its layout, content and interactions. Only treat its visual style as a theme request if
 Kevin says so.
 
 ## Your first reply has these parts, in this order
@@ -44,7 +44,7 @@ whose purpose you can't tell from the image doesn't get a rating. Put it in Ques
 
 The `closest alternative` column is **required** for `not-possible` and `new-install`
 rows, and for any row where the result will visibly differ from the mockup (e.g. an
-opaque tier-D card on the glass theme). Write "–" only when the build will match the
+tier-D card that ignores the theme's surfaces). Write "–" only when the build will match the
 mockup.
 
 `narrow vs wide` says how the element behaves on the phone (384×798) compared with the
@@ -75,15 +75,15 @@ with your recommended answer.
    - desktop 2372×1294
 3. Show **only elements rated native / installed-card / theme-css / card_mod**, plus any
    `new-install` rows Kevin approved. Draw each one as the named card would look under
-   the Walnut tokens. Use the alternative for `not-possible` rows, never the original.
+   the Carbon tokens. Use the alternative for `not-possible` rows, never the original.
 4. Use the token values from the style guide. If a token is still `TBD`, propose values
    and show them in a small legend on the page.
-5. For the wood background, publish the photo `www/backgrounds/walnut.jpg` with the page
-   through the Artifact `files` map. Don't link to HA.
+5. For the background, copy the `lovelace-background` value from `themes/carbon.yaml`
+   (it's pure CSS, so there's no image to publish). Don't link to HA.
 6. Publish it as a private Artifact. Give Kevin the link and ask what to change.
 7. Revise and republish to the same file path until Kevin approves.
 
-When the design is a theme, show 2–3 variants (e.g. glass opacity, accent mapping,
+When the design is a theme, show 2–3 variants (e.g. card opacity, accent mapping,
 font) on the same sample content so he can pick.
 
 ## The design note (on approval)
@@ -109,7 +109,7 @@ Then tell Kevin: "Run `/dashboard-build .claude/designs/<file>` to build it on t
 | --- | --- |
 | Going straight to YAML or scratch screenshots | Feasibility table → preview → approved note. Building is `/dashboard-build`'s job. |
 | Proposing a card without checking the allowlist | Every `installed-card` row names a type that matches `installed-cards.yaml`. |
-| Showing the mockup's own look in the preview | Render the achievable version under Walnut tokens. |
+| Showing the mockup's own look in the preview | Render the achievable version under Carbon tokens. |
 | Treating "looks slightly different" as "native" | Put the difference in "closest alternative". |
 | Guessing entity IDs from names | `ha_search`, then confirm with `ha_get_state`. |
 | Asking ten questions | Only the ones that change the build, each with a recommendation. |

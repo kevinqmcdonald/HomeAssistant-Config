@@ -44,7 +44,7 @@ deploys**, and never writes real dashboards, themes or resources.
 
 **3. Render to scratch.**
 - Run `python .claude/scripts/render_dashboard.py dashboards/<slug>.yaml --out <scratchpad>/render.json`.
-  Add `--theme Walnut` only if `ha_manage_theme(action="list")` lists `Walnut`. Otherwise
+  Add `--theme Carbon` only if `ha_manage_theme(action="list")` lists `Carbon`. Otherwise
   render without a theme, and tell the reviewer the theme isn't deployed yet.
 - Read the JSON and write it with
   `ha_config_set_dashboard(url_path="dashboard-scratch", config=<json>, BestPracticeKey=..., MandatoryBPS=false)`.
@@ -52,7 +52,7 @@ deploys**, and never writes real dashboards, themes or resources.
 
 **4. Check: dispatch both agents in the same message.**
 - `dashboard-lint` with the dashboard file path.
-- `dashboard-reviewer` with `url_path=dashboard-scratch`, the view paths, `theme=Walnut`
+- `dashboard-reviewer` with `url_path=dashboard-scratch`, the view paths, `theme=Carbon`
   (only if deployed), and focus notes from the design note.
 
 Each report starts with `RESULT: PASS` or `RESULT: FAIL (…)`.

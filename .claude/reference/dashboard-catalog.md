@@ -14,7 +14,7 @@ Suggesting a new HACS install is allowed, but call it out explicitly as a new de
 
 | url_path | Views | Theme | Notes |
 | --- | --- | --- | --- |
-| `home-dashboard` (YAML: `dashboards/home.yaml`) | Home, Entertainment, Map, Deliveries (all sections) | `Walnut` (view-level) | Redesign of 2026-11-24. Not in storage: edit the YAML. |
+| `home-dashboard` (YAML: `dashboards/home.yaml`) | Home, Entertainment, Map, Deliveries (all sections) | `Carbon` (view-level) | Redesign of 2026-11-24. Not in storage: edit the YAML. |
 | `dashboard-security` | Overview, Cameras, Sensors & Health (all sections) | none set; hardcodes Warm Home colours (`#fefcf8`, `rgba(180,130,80,…)`) in ~40 `card_mod` blocks | Same Jinja dicts copy-pasted 3–4× per card. |
 | `dashboard-calendar` | Monthly (sections, no `path`), Daily (sidebar), Yearly To-Do (panel) | none | Calendar colours duplicated in `home-dashboard`'s atomic-calendar `card_mod`. |
 
@@ -22,8 +22,9 @@ Suggesting a new HACS install is allowed, but call it out explicitly as a new de
 
 | Theme | Source | Notes |
 | --- | --- | --- |
-| **Walnut** | repo (`themes/walnut.yaml`) | **The house theme** (since 2026-11-23): dark-only, walnut photo, frosted tiles, Inter, blue/gold/tan. All tokens (`--wn-*`) are listed in the style guide. Applied to `home-dashboard` (view-level); the other dashboards switch over during the redesign. |
-| Warm Home | repo | Being replaced by Walnut. Hardcoded into `dashboard-security`'s `card_mod` until its redesign. |
+| **Carbon** | repo (`themes/carbon.yaml`) | **The house theme** (since 2026-12-02): dark-only, CSS carbon-fiber background, opaque Material dark cards, Roboto, blue primary with amber for "on". All tokens (`--wn-*`) are listed in the style guide. Applied to `home-dashboard` (view-level); the other dashboards switch over during the redesign. |
+| Walnut | repo (`themes/walnut.yaml`) | House theme 2026-11-23 to 2026-12-02: walnut photo, frosted tiles, Inter. Kept for rollback; it defines the same `--wn-*` tokens. |
+| Warm Home | repo | Being replaced by Carbon. Hardcoded into `dashboard-security`'s `card_mod` until its redesign. |
 | Luxury Gold, Material You, Soft Pastel | repo | Unused. |
 | nordic, nordic-blue | HACS (coltondick/nordic-theme-main) | Unused. |
 
@@ -94,7 +95,7 @@ only where no alternative exists, and expect it to look "off-theme".
 | Mail and Packages card | `custom:mail-and-packages-card` | 0.06 | D | No. Stale (2021). |
 | tracking-number-card | `custom:tracking-number-card` | manual install (not HACS) | D | Deliveries. |
 | sunset-predictor-card | `/local/sunset-predictor-card.js` | manual install (not HACS), origin unknown | ? | Not referenced by any dashboard. |
-| Inter font (not a card) | `/local/fonts/inter.css?v=1` (`css` resource) | repo `www/fonts/`, added 2026-11-23 | n/a | Loads the Walnut theme's `--wn-font`. Bump `?v=` when the file changes. |
+| Inter font (not a card) | `/local/fonts/inter.css?v=1` (`css` resource) | repo `www/fonts/`, added 2026-11-23 | n/a | Loads Inter for the Walnut theme's `--wn-font`. Carbon uses Roboto and doesn't need it; it can be removed if Walnut is retired. Bump `?v=` when the file changes. |
 
 ## Target devices
 

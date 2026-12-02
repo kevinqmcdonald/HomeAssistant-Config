@@ -1,0 +1,162 @@
+######################################################################
+# -------------------------------------------------------------------
+# Carbon theme
+#  Dark-only house theme: carbon-fiber background, Material UI dark
+#  surfaces and palette, Roboto, blue primary with amber for "on".
+#  Tokens (--wn-*) are the single source of style for every dashboard;
+#  the names are kept from the Walnut theme so the wn_* templates and
+#  the dashboard lint rules work unchanged.
+#  See .claude/reference/dashboard-style-guide.md and
+#  .claude/designs/2026-12-02-carbon-theme.md (variant A).
+#  The background is pure CSS gradients, so no image file is needed.
+#  Roboto ships with the HA frontend, so no font resource is needed.
+#  Rollback: set the views back to `theme: Walnut` (themes/walnut.yaml).
+# -------------------------------------------------------------------
+######################################################################
+
+Carbon:
+  card-mod-theme: Carbon
+
+  # --- Tokens -------------------------------------------------------
+  # Material dark: #121212 base; cards are elevation 1 (#1e1e1e),
+  # pop-ups and dialogs elevation 8 (#2c2c2c).
+  wn-surface: "#1e1e1e"
+  wn-surface-strong: "#2c2c2c"
+  wn-border: "rgba(255, 255, 255, 0.08)"
+  wn-text: "#ffffff"
+  wn-text-secondary: "rgba(255, 255, 255, 0.70)"
+  wn-text-disabled: "rgba(255, 255, 255, 0.50)"
+  # Material primary (blue 200) and secondary (purple 200)
+  wn-accent-blue: "#90caf9"
+  # "On" for lights, switches and fans: amber 400, so lit lights read warm
+  wn-accent-gold: "#ffca28"
+  # Neutral / secondary (e.g. a person in another zone)
+  wn-accent-tan: "#ce93d8"
+  wn-ok: "#66bb6a"
+  wn-warn: "#ffa726"
+  # red 400, not Material's #f44336, so it reaches 4.5:1 on #1e1e1e
+  wn-alert: "#ef5350"
+  # RGB triplets for translucent tints: rgba(var(--wn-rgb-*), alpha)
+  wn-rgb-ok: "102, 187, 106"
+  wn-rgb-warn: "255, 167, 38"
+  wn-rgb-alert: "239, 83, 80"
+  wn-radius: "12px"
+  wn-gap: "14px"
+  wn-touch-min: "48px"
+  wn-icon-size: "28px"
+  wn-font: 'Roboto, system-ui, -apple-system, "Segoe UI", sans-serif'
+  wn-font-xs: "12px"
+  wn-font-sm: "14px"
+  wn-font-md: "16px"
+  wn-font-lg: "20px"
+  wn-font-xl: "28px"
+
+  # --- Background ---------------------------------------------------
+  # Carbon-fiber twill on #131313: a top-left sheen, an edge vignette,
+  # then six 20px gradient layers that draw the weave.
+  # Kept literal: lovelace-background is parsed as a CSS background shorthand.
+  lovelace-background: >-
+    radial-gradient(ellipse 120% 70% at 25% -10%, rgba(255, 255, 255, 0.07), transparent 60%) fixed,
+    radial-gradient(ellipse 140% 100% at 50% 50%, transparent 55%, rgba(0, 0, 0, 0.45)) fixed,
+    linear-gradient(27deg, #151515 5px, transparent 5px) 0 5px / 20px 20px,
+    linear-gradient(207deg, #151515 5px, transparent 5px) 10px 0 / 20px 20px,
+    linear-gradient(27deg, #222222 5px, transparent 5px) 0 10px / 20px 20px,
+    linear-gradient(207deg, #222222 5px, transparent 5px) 10px 5px / 20px 20px,
+    linear-gradient(90deg, #1b1b1b 10px, transparent 10px) 0 0 / 20px 20px,
+    linear-gradient(#1d1d1d 25%, #1a1a1a 25%, #1a1a1a 50%, transparent 50%,
+    transparent 75%, #242424 75%, #242424) 0 0 / 20px 20px
+    #131313
+
+  # --- Typography ---------------------------------------------------
+  primary-font-family: var(--wn-font)
+  ha-font-family-body: var(--wn-font)
+  ha-font-family-heading: var(--wn-font)
+
+  # --- Base palette --------------------------------------------------
+  # Top level on purpose, so it applies whatever the device's light/dark
+  # setting is. primary-color / accent-color stay literal hex because HA
+  # derives rgb-primary-color etc. from them in JavaScript.
+  primary-color: "#90caf9"
+  accent-color: "#ce93d8"
+  primary-background-color: "#121212"
+  secondary-background-color: "#1e1e1e"
+  primary-text-color: var(--wn-text)
+  secondary-text-color: var(--wn-text-secondary)
+  disabled-text-color: var(--wn-text-disabled)
+  # Text on primary-coloured fills (Material contrastText for blue 200)
+  text-primary-color: "rgba(0, 0, 0, 0.87)"
+  divider-color: "rgba(255, 255, 255, 0.12)"
+
+  # State colours: amber means "on"
+  state-icon-color: var(--wn-text-secondary)
+  state-light-active-color: var(--wn-accent-gold)
+  state-switch-active-color: var(--wn-accent-gold)
+  state-fan-active-color: var(--wn-accent-gold)
+  state-media_player-active-color: var(--wn-accent-blue)
+  state-alarm_control_panel-disarmed-color: var(--wn-ok)
+  state-alarm_control_panel-armed_home-color: var(--wn-accent-blue)
+  state-alarm_control_panel-armed_away-color: var(--wn-accent-blue)
+  state-alarm_control_panel-pending-color: var(--wn-warn)
+  state-alarm_control_panel-triggered-color: var(--wn-alert)
+  # Presence: same green as "safe" states, so badges and wn_status agree
+  state-person-home-color: var(--wn-ok)
+  state-person-not_home-color: var(--wn-text-secondary)
+  state-device_tracker-home-color: var(--wn-ok)
+  state-device_tracker-not_home-color: var(--wn-text-secondary)
+  # Any other zone (e.g. "Work", "Driving")
+  state-person-zone-color: var(--wn-accent-tan)
+  state-device_tracker-zone-color: var(--wn-accent-tan)
+
+  # Chrome: Material app bar and drawer
+  app-header-background-color: var(--wn-surface)
+  app-header-text-color: var(--wn-text)
+  sidebar-background-color: var(--wn-surface)
+  sidebar-text-color: var(--wn-text)
+  sidebar-icon-color: var(--wn-text-secondary)
+  sidebar-selected-icon-color: var(--wn-accent-blue)
+  sidebar-selected-text-color: var(--wn-accent-blue)
+  ha-dialog-surface-background: var(--wn-surface-strong)
+
+  # --- Cards --------------------------------------------------------
+  ha-card-background: var(--wn-surface)
+  card-background-color: var(--wn-surface)
+  ha-card-border-color: var(--wn-border)
+  ha-card-border-width: "1px"
+  ha-card-border-radius: var(--wn-radius)
+  # Material elevation 1
+  ha-card-box-shadow: >-
+    0 2px 1px -1px rgba(0, 0, 0, 0.2), 0 1px 1px 0 rgba(0, 0, 0, 0.14),
+    0 1px 3px 0 rgba(0, 0, 0, 0.12)
+  feature-height: var(--wn-touch-min)
+  feature-border-radius: "10px"
+
+  # --- Mushroom / Bubble follow the same tokens ----------------------
+  mush-card-primary-font-size: var(--wn-font-md)
+  mush-card-secondary-font-size: var(--wn-font-sm)
+  mush-icon-size: "44px"
+  mush-control-height: var(--wn-touch-min)
+  bubble-main-background-color: var(--wn-surface)
+  bubble-pop-up-background-color: var(--wn-surface-strong)
+  bubble-border-radius: var(--wn-radius)
+
+  # Declaring a dark mode lets HA use its dark defaults for anything this
+  # theme doesn't set (inputs, editors) on devices in dark mode.
+  modes:
+    dark:
+      wn-mode: dark
+
+  # --- Global card-mod rules ----------------------------------------
+  # hui-card-features and ha-tile-info set their own sizes on :host, so theme
+  # variables alone never reach them; set them on the elements from outside.
+  # Tile text: name 16px / state 14px, so it's readable on the wall tablet.
+  # No backdrop blur: Material cards are opaque.
+  card-mod-card: |
+    hui-card-features {
+      --feature-height: var(--wn-touch-min);
+    }
+    ha-tile-info {
+      --ha-tile-info-primary-font-size: var(--wn-font-md);
+      --ha-tile-info-secondary-font-size: var(--wn-font-sm);
+      --tile-info-primary-font-size: var(--wn-font-md);
+      --tile-info-secondary-font-size: var(--wn-font-sm);
+    }

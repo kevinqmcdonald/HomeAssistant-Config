@@ -10,7 +10,7 @@
 title: Home
 path: home
 icon: mdi:home
-theme: Walnut
+theme: Carbon
 type: sections
 max_columns: 3
 sections:

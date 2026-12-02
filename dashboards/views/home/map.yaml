@@ -10,7 +10,7 @@
 title: Map
 path: map
 icon: mdi:map-marker-radius
-theme: Walnut
+theme: Carbon
 type: sections
 max_columns: 4
 sections:

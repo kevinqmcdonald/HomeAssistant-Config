@@ -9,7 +9,7 @@
 title: Deliveries
 path: deliveries
 icon: mdi:package-variant-closed
-theme: Walnut
+theme: Carbon
 type: sections
 max_columns: 2
 sections:

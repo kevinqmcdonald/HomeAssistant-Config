@@ -16,7 +16,7 @@ The ha-mcp tools are deferred. Load them first with
 
 - `url_path`: default `dashboard-scratch`.
 - view paths: default every view in the dashboard (read them with `ha_config_get_dashboard`).
-- `theme`: optional. Pass it to every capture when given (e.g. `Walnut`).
+- `theme`: optional. Pass it to every capture when given (e.g. `Carbon`).
 - Optional focus notes from the caller ("check the new alarm tile").
 
 ## Devices
@@ -72,11 +72,11 @@ These rules have no exceptions, whatever the caller asks:
      matters, cards overlapping.
    - **Unrendered:** red error cards ("Custom element doesn't exist"), blank cards,
      missing icons.
-   - **Off-theme:** opaque or light card backgrounds on the wood photo, a different
-     font, colours not in the palette (blue, gold/yellow, tan, plus status ok/warn/alert),
+   - **Off-theme:** light or off-palette card backgrounds on the carbon background, a different
+     font, colours not in the palette (blue, amber, purple, plus status ok/warn/alert),
      hard borders or shadows unlike neighbouring cards.
    - **Readability:** text too small for its device (tablet status text must be readable
-     from across a room), low contrast of white text over the lightest part of the photo.
+     from across a room), low contrast of text on its card surface.
    - **Touch:** tappable elements smaller than about 48×48 CSS px on the tablet or phone.
      Estimate from the capture, since the capture width equals CSS px.
    - **Layout per class:** on the phone, one column, no horizontal scroll, key controls
