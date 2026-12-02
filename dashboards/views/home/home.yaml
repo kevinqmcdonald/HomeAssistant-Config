@@ -67,54 +67,6 @@ sections:
           columns: full
           rows: auto
       - type: custom:button-card
-        template: wn_action
-        entity: alarm_control_panel.home_alarm
-        name: Arm home
-        icon: mdi:shield-home
-        variables:
-          active_state: armed_home
-        tap_action:
-          action: perform-action
-          perform_action: alarm_control_panel.alarm_arm_home
-          target:
-            entity_id: alarm_control_panel.home_alarm
-        grid_options:
-          columns: 4
-          rows: auto
-      - type: custom:button-card
-        template: wn_action
-        entity: alarm_control_panel.home_alarm
-        name: Arm away
-        icon: mdi:shield-lock
-        variables:
-          active_state: armed_away
-        tap_action:
-          action: perform-action
-          perform_action: alarm_control_panel.alarm_arm_away
-          target:
-            entity_id: alarm_control_panel.home_alarm
-        grid_options:
-          columns: 4
-          rows: auto
-      # Ask first, to prevent accidents.
-      - type: custom:button-card
-        template: wn_action
-        entity: alarm_control_panel.home_alarm
-        name: Disarm
-        icon: mdi:shield-off
-        variables:
-          active_state: disarmed
-        confirmation:
-          text: Disarm the alarm?
-        tap_action:
-          action: perform-action
-          perform_action: alarm_control_panel.alarm_disarm
-          target:
-            entity_id: alarm_control_panel.home_alarm
-        grid_options:
-          columns: 4
-          rows: auto
-      - type: custom:button-card
         template: wn_status
         entity: person.kevin_mcdonald
         name: Kevin
