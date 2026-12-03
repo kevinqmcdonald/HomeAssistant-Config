@@ -16,7 +16,7 @@ Suggesting a new HACS install is allowed, but call it out explicitly as a new de
 | --- | --- | --- | --- |
 | `home-dashboard` (YAML: `dashboards/home.yaml`) | Home, Entertainment, Map, Deliveries (all sections) | `Carbon` (view-level) | Redesign of 2026-11-24. Not in storage: edit the YAML. |
 | `dashboard-security` | Overview, Cameras, Sensors & Health (all sections) | none set; hardcodes Warm Home colours (`#fefcf8`, `rgba(180,130,80,…)`) in ~40 `card_mod` blocks | Same Jinja dicts copy-pasted 3–4× per card. |
-| `calendar-dashboard` (YAML: `dashboards/calendar.yaml`) | Month, Daily, Yearly To-Do (all sections) | `Carbon` (view-level) | Redesign of 2026-12-02. Read-only (Google Calendar can't be edited from HA). The calendar colours are also copied into `home-dashboard`'s atomic-calendar `card_mod`. The old storage `dashboard-calendar` is deleted after deploy. |
+| `calendar-dashboard` (YAML: `dashboards/calendar.yaml`) | Month, Daily, Yearly To-Do (all sections) | `Carbon` (view-level) | Redesign of 2026-12-02. Read-only (Google Calendar can't be edited from HA). The calendar colours are also copied into `home-dashboard`'s atomic-calendar `card_mod`. The old storage `dashboard-calendar` was deleted on 2026-12-03 (backup kept outside the repo). |
 
 ## Themes (`themes/`)
 
