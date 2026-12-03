@@ -77,22 +77,25 @@ template:
         unique_id: any_entry_sensor_battery_low
         device_class: battery
         icon: mdi:battery-alert
+        availability: "{{ has_value('sensor.minimum_sensor_battery_2') }}"
         state: >
-          {{ states("sensor.minimum_sensor_battery_2") | int <= 25 }}
+          {{ states("sensor.minimum_sensor_battery_2") | int(100) <= 25 }}
 
   - binary_sensor:
       - name: "Is any keypad battery low"
         unique_id: any_keypad_battery_low
         device_class: battery
         icon: mdi:battery-alert
+        availability: "{{ has_value('sensor.minimum_keypad_battery_2') }}"
         state: >
-          {{ states("sensor.minimum_keypad_battery_2") | int <= 25 }}
+          {{ states("sensor.minimum_keypad_battery_2") | int(100) <= 25 }}
 
   - binary_sensor:
       - name: "Is any security device battery low"
         unique_id: any_security_device_battery_low
         device_class: battery
         icon: mdi:battery-alert
+        availability: "{{ has_value('sensor.minimum_sensor_battery_2') or has_value('sensor.minimum_keypad_battery_2') }}"
         state: >
-          {{ (states("sensor.minimum_sensor_battery_2") | int <= 25) or
-             (states("sensor.minimum_keypad_battery_2") | int <= 25) }}
+          {{ (states("sensor.minimum_sensor_battery_2") | int(100) <= 25) or
+             (states("sensor.minimum_keypad_battery_2") | int(100) <= 25) }}

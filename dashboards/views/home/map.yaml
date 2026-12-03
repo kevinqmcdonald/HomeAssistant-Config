@@ -2,8 +2,10 @@
 # -------------------------------------------------------------------
 # Home dashboard - Map view
 #  Where people, the car and tagged items are.
-#  One map (&map) in three heights: phone, tablet (up to 1100px high)
-#  and taller screens. Only one is visible at a time.
+#  One map in three heights: phone, tablet (up to 1100px high) and
+#  taller screens. Only one is visible at a time. They share the
+#  entity list (&map_entities). No `<<:` merge: HA warns when a merged
+#  key is overridden.
 # -------------------------------------------------------------------
 ######################################################################
 
@@ -17,13 +19,12 @@ sections:
   - type: grid
     column_span: 3
     cards:
-      - &map
-        type: map
+      - type: map
         theme_mode: dark
         auto_fit: true
         fit_zones: false
         show_all: false
-        entities:
+        entities: &map_entities
           - entity: person.jordan_cassino
             name: J
           - entity: person.kevin_mcdonald
@@ -40,14 +41,24 @@ sections:
         grid_options:
           columns: full
           rows: 6
-      - <<: *map
+      - type: map
+        theme_mode: dark
+        auto_fit: true
+        fit_zones: false
+        show_all: false
+        entities: *map_entities
         visibility:
           - condition: screen
             media_query: "(min-width: 1024px) and (max-height: 1100px)"
         grid_options:
           columns: full
           rows: 13
-      - <<: *map
+      - type: map
+        theme_mode: dark
+        auto_fit: true
+        fit_zones: false
+        show_all: false
+        entities: *map_entities
         visibility:
           - condition: screen
             media_query: "(min-width: 1024px) and (min-height: 1101px)"
