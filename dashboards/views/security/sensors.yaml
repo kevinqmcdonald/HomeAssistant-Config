@@ -1,0 +1,214 @@
+######################################################################
+# -------------------------------------------------------------------
+# Security dashboard - Sensors view
+#  Entry status, tamper, every door/window sensor by room, and the
+#  batteries. Each section has a background so the groups read as
+#  containers. Batteries go wide (a grid of tiles, lowest first) so the
+#  view fits the tablet and desktop without scrolling.
+# -------------------------------------------------------------------
+######################################################################
+
+title: Sensors
+path: sensors
+icon: mdi:shield-search
+theme: Carbon
+type: sections
+max_columns: 3
+sections:
+  # The backyard gate is under Doors & gate, so it isn't repeated here.
+  # Tile names are short so they fit two-up on the phone; headings give the room.
+  # A column_span 2 section has a 24-column grid: columns 6 is one row on wide
+  # screens and two per row on the phone.
+  - type: grid
+    column_span: 2
+    background: true
+    cards:
+      - type: heading
+        heading: Entry status
+        icon: mdi:shield-search
+      - type: tile
+        entity: binary_sensor.is_any_entry_sensor_open
+        name: Any open
+        grid_options:
+          columns: 6
+      - type: tile
+        entity: binary_sensor.door_entry_sensors
+        name: Doors
+        icon: mdi:door-closed
+        grid_options:
+          columns: 6
+      - type: tile
+        entity: binary_sensor.window_entry_sensors
+        name: Windows
+        icon: mdi:window-closed-variant
+        grid_options:
+          columns: 6
+
+  # Only tamper sensors that are on; "None detected" otherwise.
+  - type: grid
+    background: true
+    cards:
+      - type: heading
+        heading: Tamper
+        icon: mdi:shield-alert-outline
+      - type: custom:auto-entities
+        card:
+          type: vertical-stack
+        card_param: cards
+        filter:
+          include:
+            - entity_id: binary_sensor.*_tamper
+              state: "on"
+              options:
+                type: tile
+        else:
+          type: custom:button-card
+          template: house_check
+          name: No tamper
+          variables:
+            ok_label: All sensors sealed
+        grid_options:
+          columns: full
+
+  - type: grid
+    background: true
+    cards:
+      - type: heading
+        heading: Doors & gate
+        icon: mdi:door-closed-lock
+      - type: tile
+        entity: binary_sensor.front_door_entry_sensor
+        name: Front door
+        grid_options:
+          columns: 6
+      - type: tile
+        entity: binary_sensor.back_door_entry_sensor
+        name: Back door
+        grid_options:
+          columns: 6
+      - type: tile
+        entity: binary_sensor.backyard_gate_sensor
+        name: Gate
+        grid_options:
+          columns: 6
+
+  - type: grid
+    background: true
+    cards:
+      - type: heading
+        heading: Kitchen & dining
+        icon: mdi:window-closed-variant
+      - type: tile
+        entity: binary_sensor.kitchen_window_sensor_1
+        name: Kitchen 1
+        grid_options:
+          columns: 6
+      - type: tile
+        entity: binary_sensor.kitchen_window_sensor_2
+        name: Kitchen 2
+        grid_options:
+          columns: 6
+      - type: tile
+        entity: binary_sensor.kitchen_window_sensor_3
+        name: Kitchen 3
+        grid_options:
+          columns: 6
+      - type: tile
+        entity: binary_sensor.dining_room_window_sensor_1
+        name: Dining 1
+        grid_options:
+          columns: 6
+      - type: tile
+        entity: binary_sensor.dining_room_window_sensor_2
+        name: Dining 2
+        grid_options:
+          columns: 6
+      - type: tile
+        entity: binary_sensor.dining_room_window_sensor_3
+        name: Dining 3
+        grid_options:
+          columns: 6
+      - type: tile
+        entity: binary_sensor.dining_room_window_sensor_4
+        name: Dining 4
+        grid_options:
+          columns: 6
+
+  - type: grid
+    background: true
+    cards:
+      - type: heading
+        heading: Living room & bedroom
+        icon: mdi:window-closed-variant
+      - type: tile
+        entity: binary_sensor.living_room_window_sensor_1
+        name: Living 1
+        grid_options:
+          columns: 6
+      - type: tile
+        entity: binary_sensor.living_room_window_sensor_2
+        name: Living 2
+        grid_options:
+          columns: 6
+      - type: tile
+        entity: binary_sensor.primary_bedroom_window_sensor
+        name: Bedroom 1
+        grid_options:
+          columns: 6
+      - type: tile
+        entity: binary_sensor.primary_bedroom_window_sensor_2
+        name: Bedroom 2
+        grid_options:
+          columns: 6
+      - type: tile
+        entity: binary_sensor.half_bathroom_window_sensor
+        name: Half bath
+        grid_options:
+          columns: 6
+
+  # One include per sensor, so each gets a short name; sorted lowest first.
+  # The tile icon takes HA's battery colours (low / medium / high) by itself.
+  - type: grid
+    column_span: 3
+    background: true
+    cards:
+      - type: heading
+        heading: Batteries
+        icon: mdi:battery
+      - type: custom:auto-entities
+        card:
+          type: custom:layout-card
+          layout_type: custom:grid-layout
+          layout:
+            grid-template-columns: repeat(6, minmax(0, 1fr))
+            grid-gap: 8px
+            margin: 0
+            mediaquery:
+              "(max-width: 1023px)":
+                grid-template-columns: repeat(2, minmax(0, 1fr))
+        card_param: cards
+        sort:
+          method: state
+          numeric: true
+        filter:
+          include:
+            - {entity_id: sensor.entryway_alarm_keypad_battery, options: {type: tile, name: Entry keypad}}
+            - {entity_id: sensor.living_room_alarm_keypad_battery, options: {type: tile, name: Living keypad}}
+            - {entity_id: sensor.ring_z_wave_range_extender_battery, options: {type: tile, name: Z-Wave extender}}
+            - {entity_id: sensor.front_door_entry_sensor_battery, options: {type: tile, name: Front door}}
+            - {entity_id: sensor.back_door_entry_sensor_battery, options: {type: tile, name: Back door}}
+            - {entity_id: sensor.backyard_gate_sensor_battery, options: {type: tile, name: Backyard gate}}
+            - {entity_id: sensor.kitchen_window_sensor_1_battery, options: {type: tile, name: Kitchen 1}}
+            - {entity_id: sensor.kitchen_window_sensor_2_battery, options: {type: tile, name: Kitchen 2}}
+            - {entity_id: sensor.kitchen_window_sensor_3_battery, options: {type: tile, name: Kitchen 3}}
+            - {entity_id: sensor.dining_room_window_sensor_1_battery, options: {type: tile, name: Dining 1}}
+            - {entity_id: sensor.dining_room_window_sensor_2_battery, options: {type: tile, name: Dining 2}}
+            - {entity_id: sensor.dining_room_window_sensor_3_battery, options: {type: tile, name: Dining 3}}
+            - {entity_id: sensor.dining_room_window_sensor_4_battery, options: {type: tile, name: Dining 4}}
+            - {entity_id: sensor.living_room_window_sensor_1_battery, options: {type: tile, name: Living 1}}
+            - {entity_id: sensor.living_room_window_sensor_2_battery, options: {type: tile, name: Living 2}}
+            - {entity_id: sensor.primary_bedroom_window_sensor_battery, options: {type: tile, name: Bedroom 1}}
+            - {entity_id: sensor.primary_bedroom_window_sensor_2_battery, options: {type: tile, name: Bedroom 2}}
+            - {entity_id: sensor.half_bathroom_window_sensor_battery, options: {type: tile, name: Half bath}}
+        grid_options:
+          columns: full

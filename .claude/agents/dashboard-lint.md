@@ -79,7 +79,7 @@ them. Then give a table:
 | severity | rule | file | location | message | suggested fix |
 | --- | --- | --- | --- | --- | --- |
 
-Errors come first. Keep messages short. For `hardcoded-color`, suggest the `--wn-*`
+Errors come first. Keep messages short. For `hardcoded-color`, suggest the `--house-*`
 token from `.claude/reference/dashboard-style-guide.md` that fits best. For
 `card-mod-not-allowed`, suggest the theme variable or house template that replaces it.
 For `duplicated-template`, suggest a template sensor name. Finish with one line

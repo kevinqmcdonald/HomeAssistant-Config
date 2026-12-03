@@ -20,32 +20,35 @@ styling tiers are in [dashboard-catalog.md](dashboard-catalog.md). The lint allo
 ## 2. Tokens
 
 The `Carbon` theme ([themes/carbon.yaml](../../themes/carbon.yaml)) defines every token.
-(The token prefix `--wn-` is kept from the earlier Walnut theme, which stays in
-`themes/walnut.yaml` for rollback.)
+Token names are theme-neutral: they say what a value is for (`accent-active`), never
+what colour it is, so a new house theme defines the same `--house-*` set and every
+`house_*` template keeps working. Walnut (`themes/walnut.yaml`, kept for rollback)
+defines the same set.
 Cards and templates reference tokens only, never literal colours or fonts. Lint rejects
 colour literals outside `themes/`.
 
 | Token | Purpose | Value |
 | --- | --- | --- |
-| `--wn-surface` | Card fill (opaque, Material elevation 1) | `#1e1e1e` |
-| `--wn-surface-strong` | Emphasised tile / pop-up / dialog fill (elevation 8) | `#2c2c2c` |
-| `--wn-border` | Hairline tile border | `rgba(255, 255, 255, 0.08)` |
-| `--wn-text` | Primary text (white) | `#ffffff` |
-| `--wn-text-secondary` | Secondary text | `rgba(255, 255, 255, 0.70)` |
-| `--wn-text-disabled` | Disabled / unavailable | `rgba(255, 255, 255, 0.50)` |
-| `--wn-accent-blue` | Accent: primary / cool / info | `#90caf9` (primary-color) |
-| `--wn-accent-gold` | Accent: "on" (lights, switches, fans) | `#ffca28` (amber) |
-| `--wn-accent-tan` | Accent: secondary / other zones | `#ce93d8` (accent-color) |
-| `--wn-ok` | Status: good | `#66bb6a` |
-| `--wn-warn` | Status: attention | `#ffa726` |
-| `--wn-alert` | Status: problem | `#ef5350` |
-| `--wn-rgb-ok` / `--wn-rgb-warn` / `--wn-rgb-alert` | RGB triplets for tints: `rgba(var(--wn-rgb-warn), 0.2)` | `102, 187, 106` / `255, 167, 38` / `239, 83, 80` |
-| `--wn-radius` | Tile corner radius | `12px` |
-| `--wn-gap` | Inner padding / gap unit | `14px` |
-| `--wn-touch-min` | Minimum touch target | `48px` |
-| `--wn-icon-size` | House-template icon size | `28px` |
-| `--wn-font` | Font family (sans-serif) | `Roboto` (bundled with HA), then system sans-serif |
-| `--wn-font-xs` … `--wn-font-xl` | Type scale (5 steps) | `12 / 14 / 16 / 20 / 28px` |
+| `--house-surface` | Card fill (opaque, Material elevation 1) | `#1e1e1e` |
+| `--house-surface-strong` | Emphasised tile / pop-up / dialog fill (elevation 8) | `#2c2c2c` |
+| `--house-border` | Hairline tile border | `rgba(255, 255, 255, 0.08)` |
+| `--house-text` | Primary text (white) | `#ffffff` |
+| `--house-text-secondary` | Secondary text | `rgba(255, 255, 255, 0.70)` |
+| `--house-text-disabled` | Disabled / unavailable | `rgba(255, 255, 255, 0.50)` |
+| `--house-accent-primary` | Accent: primary / cool / info | `#90caf9` (primary-color) |
+| `--house-accent-active` | Accent: "on" (lights, switches, fans) | `#ffca28` (amber) |
+| `--house-accent-secondary` | Accent: secondary / other zones | `#ce93d8` (accent-color) |
+| `--house-ok` | Status: good | `#66bb6a` |
+| `--house-warn` | Status: attention | `#ffa726` |
+| `--house-alert` | Status: problem | `#ef5350` |
+| `--house-rgb-ok` / `--house-rgb-warn` / `--house-rgb-alert` | RGB triplets for tints: `rgba(var(--house-rgb-warn), 0.2)` | `102, 187, 106` / `255, 167, 38` / `239, 83, 80` |
+| `--house-section` | Section container fill (`background: true`); HA draws it at 50% opacity | `rgba(255, 255, 255, 0.16)` |
+| `--house-radius` | Tile corner radius | `12px` |
+| `--house-gap` | Inner padding / gap unit | `14px` |
+| `--house-touch-min` | Minimum touch target | `48px` |
+| `--house-icon-size` | House-template icon size | `28px` |
+| `--house-font` | Font family (sans-serif) | `Roboto` (bundled with HA), then system sans-serif |
+| `--house-font-xs` … `--house-font-xl` | Type scale (5 steps) | `12 / 14 / 16 / 20 / 28px` |
 
 When a card needs an RGB triplet (e.g. Mushroom `--rgb-*`), the theme defines it next
 to the token, and cards use `rgba(var(--rgb-…), alpha)`. Lint allows that pattern.
@@ -56,9 +59,9 @@ Use the first option that can do the job:
 
 1. **Built-in cards**: `tile` (with `features`), `heading`, badges, `entities`, `markdown`, and so on.
 2. **Mushroom** (`custom:mushroom-*`): it follows the theme through `--mush-*`.
-3. **House templates**: `custom:button-card` with `template: wn_*` from
+3. **House templates**: `custom:button-card` with `template: house_*` from
    [dashboards/components/button_card_templates.yaml](../../dashboards/components/button_card_templates.yaml).
-   A new repeated pattern becomes a new `wn_*` template, never copy-pasted card YAML.
+   A new repeated pattern becomes a new `house_*` template, never copy-pasted card YAML.
 4. **Other installed cards**: only when 1–3 can't do it (camera, calendar, radar, Spotify…).
    Name the reason in the design note.
 
@@ -69,7 +72,7 @@ must approve it. After installing, add it to `installed-cards.yaml` and the cata
 
 - Allowed only on **tier-D** cards (`card_mod: allowed` in `installed-cards.yaml`). Lint
   reports every use as a warning, and every other use as an error.
-- Values must be `var(--wn-*)` / `var(--…)` tokens. No literals.
+- Values must be `var(--house-*)` / `var(--…)` tokens. No literals.
 - Global styling (card surfaces, fonts) lives in the theme's `card-mod-theme` blocks, not on cards.
 - A deliberate colour that has to stay literal (e.g. a calendar's per-calendar colour
   config) needs a trailing `# lint-ignore: hardcoded-color` and a reason in the design note.
@@ -92,27 +95,29 @@ must approve it. After installing, add it to `installed-cards.yaml` and the cata
 
 ## 6. Readability and touch
 
-- Every tappable element on the tablet and phone is ≥ `--wn-touch-min` (48px) in both
+- Every tappable element on the tablet and phone is ≥ `--house-touch-min` (48px) in both
   dimensions.
 - On/off tiles (lights, switches) use `tap_action: toggle` so the whole ~56px tile is the target. Put `icon_tap_action: more-info` on the smaller icon for details.
 - No action reachable only by long-press or double-tap on the tablet. Guests won't find it.
-- Tablet body text ≥ `--wn-font-md`, and key status (alarm, doors, who's home) ≥ `--wn-font-lg`,
+- Tablet body text ≥ `--house-font-md`, and key status (alarm, doors, who's home) ≥ `--house-font-lg`,
   so it reads from across the room.
-- Text and status colours on `--wn-surface` must reach WCAG AA (4.5:1). A card with a
+- Text and status colours on `--house-surface` must reach WCAG AA (4.5:1). A card with a
   translucent fill must reach it over the lightest part of the background, not the average.
-- View badges are glance-only: give them `tap_action: none`, because they're about 34px tall and too small to read from across a room. Key status (alarm, doors, who's home) goes in a `wn_status` or `wn_alert` card, never only in a badge.
-- Status meaning never relies on colour alone: pair `--wn-ok/warn/alert` with an icon or word.
+- View badges are glance-only: give them `tap_action: none`, because they're about 34px tall and too small to read from across a room. Key status (alarm, doors, who's home) goes in a `house_status` or `house_alert` card, never only in a badge.
+- Status meaning never relies on colour alone: pair `--house-ok/warn/alert` with an icon or word.
 
 ## 7. Component index
 
 House templates live in `dashboards/components/button_card_templates.yaml`. Each sets
-`template: wn_base` (directly or through another `wn_*`).
+`template: house_base` (directly or through another `house_*`).
 
 | Template | Purpose | Parameters (`variables:`) |
 | --- | --- | --- |
-| `wn_base` | Base for all house buttons: section-grid sizing, 48px minimum, token typography. Card surface comes from the theme. Set `rows: auto` in each card's `grid_options` (section mode defaults to 2 rows, 120px). | none |
-| `wn_alert` | Full-width status banner for a binary entity: warn styling when `on`, ok styling when `off`. Set `entity`, `name`, `label`. | none |
-| `wn_status` | Key status readable across the room: small name above the state at `--wn-font-xl`. Set `entity` and `name`. Tap opens more-info. | none |
-| `wn_action` | One-tap action button, highlighted while the entity is in a given state. Set `entity`, `name`, `icon`, `tap_action` (and `confirmation`) on the card. | `active_state` |
-| `wn_notice` | Attention notice: icon and a short label. Show it with a `visibility` condition. | `tone` (`warn` default, or `info`) |
-| `wn_carrier` | Package counts for one carrier, dimmed when both are 0. Set `name`. | `transit`, `delivered` (entity IDs), `logo` (image path) |
+| `house_base` | Base for all house buttons: section-grid sizing, 48px minimum, token typography. Card surface comes from the theme. Set `rows: auto` in each card's `grid_options` (section mode defaults to 2 rows, 120px). | none |
+| `house_alert` | Full-width status banner for a binary entity: warn styling when `on`, ok styling when `off`. Set `entity`, `name`, `label`. | none |
+| `house_openings` | The Doors & windows banner (`house_alert` on `binary_sensor.is_any_entry_sensor_open`): lists what's open, counts sensors that aren't responding, taps through to Security → Sensors. Used on Home and Security. Set only `grid_options`. | none |
+| `house_check` | Status banner for a computed check across several entities (smoke/CO, device health): ok styling when `issues` is empty, otherwise `tone` styling and the issues joined as the label. Set `name`. | `issues` (JS array of strings), `ok_label`, `ok_icon`, `tone` (`warn` default, or `alert`) |
+| `house_status` | Key status readable across the room: small name above the state at `--house-font-xl`. Set `entity` and `name`. Tap opens more-info. | none |
+| `house_action` | One-tap action button, highlighted while the entity is in a given state. Set `entity`, `name`, `icon`, `tap_action` (and `confirmation`) on the card. | `active_state` |
+| `house_notice` | Attention notice: icon and a short label. Show it with a `visibility` condition. | `tone` (`warn` default, or `info`) |
+| `house_carrier` | Package counts for one carrier, dimmed when both are 0. Set `name`. | `transit`, `delivered` (entity IDs), `logo` (image path) |

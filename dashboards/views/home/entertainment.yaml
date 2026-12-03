@@ -44,7 +44,7 @@ sections:
         grid_options:
           columns: 12
       - type: custom:button-card
-        template: wn_base
+        template: house_base
         name: Open Spotify
         icon: mdi:spotify
         layout: icon_name
@@ -52,9 +52,9 @@ sections:
           grid:
             - grid-template-columns: max-content max-content
             - justify-content: center
-            - column-gap: var(--wn-gap)
+            - column-gap: var(--house-gap)
           img_cell:
-            - width: var(--wn-icon-size)
+            - width: var(--house-icon-size)
         tap_action:
           action: fire-dom-event
           browser_mod:

@@ -20,7 +20,7 @@ def fx(name):
 class RenderDashboardTest(unittest.TestCase):
     def test_plain_include(self):
         cfg = rd.load_dashboard(fx("main.yaml"))
-        self.assertEqual(cfg["button_card_templates"], {"wn_base": {"section_mode": True}})
+        self.assertEqual(cfg["button_card_templates"], {"house_base": {"section_mode": True}})
 
     def test_nested_include_resolves_relative_to_including_file(self):
         cfg = rd.load_dashboard(fx("main.yaml"))

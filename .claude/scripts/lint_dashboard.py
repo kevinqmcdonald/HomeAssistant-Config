@@ -102,7 +102,7 @@ def _structure_findings(config, root, allowlist):
         if "card_mod" in node:
             if entry is not None and entry.get("card_mod") == "allowed":
                 findings.append(Finding("card-mod-used", "warning", root, pointer,
-                                        f"card_mod on {card_type} (tier D); use var(--wn-*) values only"))
+                                        f"card_mod on {card_type} (tier D); use var(--house-*) values only"))
             else:
                 findings.append(Finding("card-mod-not-allowed", "error", root, pointer,
                                         f"card_mod on {card_type or 'untyped element'}; style it through the theme"))

@@ -68,7 +68,7 @@ class LintDashboardTest(unittest.TestCase):
     def test_template_only_file_is_clean(self):
         path = os.path.join(FIX, "templates_only.yaml")
         with open(path, "w", encoding="utf-8", newline="\n") as fh:
-            fh.write("# Fixture: templates file\nwn_base:\n  section_mode: true\n")
+            fh.write("# Fixture: templates file\nhouse_base:\n  section_mode: true\n")
         try:
             self.assertEqual(ld.lint_file(path, ALLOWLIST), [])
         finally:

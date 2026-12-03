@@ -1,0 +1,95 @@
+######################################################################
+# -------------------------------------------------------------------
+# Security dashboard - Cameras view
+#  Live feed per camera with a snapshot button and its sensors.
+#  Two columns, so the cameras don't leave an empty third column.
+# -------------------------------------------------------------------
+######################################################################
+
+title: Cameras
+path: cameras
+icon: mdi:cctv
+theme: Carbon
+type: sections
+max_columns: 2
+sections:
+  - type: grid
+    cards:
+      - type: heading
+        heading: Front door
+        icon: mdi:doorbell-video
+      - type: picture-entity
+        entity: camera.front_door_camera_feed
+        name: Front door camera
+        camera_view: live
+        fit_mode: cover
+        aspect_ratio: "16:9"
+        show_name: true
+        show_state: true
+        grid_options:
+          columns: full
+      - type: tile
+        entity: button.front_door_ring_camera_take_snapshot
+        name: Take snapshot
+        icon: mdi:camera-iris
+        hide_state: true
+        tap_action:
+          action: perform-action
+          perform_action: button.press
+          target:
+            entity_id: button.front_door_ring_camera_take_snapshot
+        grid_options:
+          columns: full
+      - type: tile
+        entity: binary_sensor.front_door_ring_camera_motion
+        name: Motion
+        grid_options:
+          columns: 4
+      - type: tile
+        entity: binary_sensor.front_door_ring_camera_ding
+        name: Doorbell
+        grid_options:
+          columns: 4
+      - type: tile
+        entity: sensor.front_door_ring_camera_wireless
+        name: Signal
+        grid_options:
+          columns: 4
+
+  - type: grid
+    cards:
+      - type: heading
+        heading: Kitchen
+        icon: mdi:cctv
+      - type: picture-entity
+        entity: camera.kitchen_camera_feed
+        name: Kitchen camera
+        camera_view: live
+        fit_mode: cover
+        aspect_ratio: "16:9"
+        show_name: true
+        show_state: true
+        grid_options:
+          columns: full
+      - type: tile
+        entity: button.kitchen_camera_take_snapshot
+        name: Take snapshot
+        icon: mdi:camera-iris
+        hide_state: true
+        tap_action:
+          action: perform-action
+          perform_action: button.press
+          target:
+            entity_id: button.kitchen_camera_take_snapshot
+        grid_options:
+          columns: full
+      - type: tile
+        entity: binary_sensor.kitchen_camera_motion
+        name: Motion
+        grid_options:
+          columns: 6
+      - type: tile
+        entity: sensor.kitchen_camera_wireless
+        name: Signal
+        grid_options:
+          columns: 6

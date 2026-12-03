@@ -1,0 +1,128 @@
+######################################################################
+# -------------------------------------------------------------------
+# Security dashboard - Overview view
+#  Alarm state, openings, smoke/CO and device health, then camera
+#  snapshots. Each camera has its own section, so they sit side by
+#  side on wide screens and stack on the phone.
+# -------------------------------------------------------------------
+######################################################################
+
+title: Overview
+path: overview
+icon: mdi:shield-home
+theme: Carbon
+type: sections
+max_columns: 3
+sections:
+  - type: grid
+    cards:
+      - type: heading
+        heading: Status
+        icon: mdi:shield-home
+      - type: custom:button-card
+        template: house_status
+        entity: alarm_control_panel.home_alarm
+        name: Alarm
+        grid_options:
+          columns: full
+          rows: auto
+      - type: custom:button-card
+        template: house_openings
+        grid_options:
+          columns: full
+          rows: auto
+      - type: custom:button-card
+        template: house_check
+        name: Smoke & CO
+        variables:
+          ok_label: Clear
+          ok_icon: mdi:smoke-detector-variant
+          tone: alert
+          issues: >-
+            [[[
+              const smoke = states['binary_sensor.downstairs_smoke_detector_smoke']?.state;
+              const co = states['binary_sensor.downstairs_smoke_detector_co']?.state;
+              const out = [];
+              if (smoke === 'on') out.push('Smoke detected');
+              if (co === 'on') out.push('CO detected');
+              if (![smoke, co].every(s => ['on', 'off'].includes(s))) out.push('Detector not responding');
+              return out;
+            ]]]
+        tap_action:
+          action: more-info
+          entity: binary_sensor.downstairs_smoke_detector_smoke
+        grid_options:
+          columns: full
+          rows: auto
+      # Low battery: members of the battery-minimum groups (packages/security.yaml)
+      # plus the range extender, at 25% or below (same threshold as the package).
+      # Tamper: every *_tamper sensor that's on. Offline: a camera that's unavailable.
+      - type: custom:button-card
+        template: house_check
+        name: Devices
+        variables:
+          ok_label: All healthy
+          issues: >-
+            [[[
+              const short = id => states[id].attributes.friendly_name
+                .replace(/ (Sensor )?(Battery|Tamper)$/, '').replace('Ring ', '');
+              const low = ['sensor.minimum_sensor_battery_2', 'sensor.minimum_keypad_battery_2']
+                .flatMap(g => states[g]?.attributes.entity_id || [])
+                .concat('sensor.ring_z_wave_range_extender_battery')
+                .filter(id => states[id] && parseFloat(states[id].state) <= 25)
+                .map(id => `${short(id)} (${Math.round(parseFloat(states[id].state))}%)`);
+              const tamper = Object.keys(states)
+                .filter(id => id.startsWith('binary_sensor.') && id.endsWith('_tamper'))
+                .filter(id => states[id].state === 'on')
+                .map(short);
+              const offline = ['camera.front_door_camera_feed', 'camera.kitchen_camera_feed']
+                .filter(id => !states[id] || states[id].state === 'unavailable')
+                .map(id => states[id]?.attributes.friendly_name || id);
+              const out = [];
+              if (low.length) out.push('Low battery: ' + low.join(', '));
+              if (tamper.length) out.push('Tamper: ' + tamper.join(', '));
+              if (offline.length) out.push('Offline: ' + offline.join(', '));
+              return out;
+            ]]]
+        tap_action:
+          action: navigate
+          navigation_path: /security-dashboard/sensors
+        grid_options:
+          columns: full
+          rows: auto
+
+  - type: grid
+    cards:
+      - type: heading
+        heading: Front door
+        icon: mdi:doorbell-video
+      - type: picture-entity
+        entity: camera.front_door_camera_feed
+        name: Front door
+        camera_view: auto
+        fit_mode: cover
+        aspect_ratio: "16:9"
+        show_name: true
+        show_state: true
+        tap_action: &to_cameras
+          action: navigate
+          navigation_path: /security-dashboard/cameras
+        grid_options:
+          columns: full
+
+  - type: grid
+    cards:
+      - type: heading
+        heading: Kitchen
+        icon: mdi:cctv
+      - type: picture-entity
+        entity: camera.kitchen_camera_feed
+        name: Kitchen
+        camera_view: auto
+        fit_mode: cover
+        aspect_ratio: "16:9"
+        show_name: true
+        show_state: true
+        tap_action: *to_cameras
+        grid_options:
+          columns: full

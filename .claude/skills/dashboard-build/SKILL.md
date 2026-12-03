@@ -33,10 +33,10 @@ deploys**, and never writes real dashboards, themes or resources.
 - Every view has `path`. Use `type: sections` unless the note says `grid-layout`.
 - Follow the card preference order and the note's Feasibility table exactly. A card not
   in the table is a design change, so ask Kevin.
-- A pattern used twice becomes a `wn_*` template (in `button_card_templates.yaml`, plus a
+- A pattern used twice becomes a `house_*` template (in `button_card_templates.yaml`, plus a
   row in the style guide's component index) or a partial in `dashboards/components/partials/`.
   Don't copy-paste card YAML.
-- Colours, fonts and sizes come only from `var(--wn-*)` tokens. Long Jinja used more than
+- Colours, fonts and sizes come only from `var(--house-*)` tokens. Long Jinja used more than
   once becomes a template sensor (in `sensor/` or a package), not a repeated string.
 
 **2. Static check (fast, local).** Run `yamllint <files>` and

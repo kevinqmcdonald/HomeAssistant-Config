@@ -53,26 +53,26 @@ views:
           - type: heading
             heading: Home
           - type: custom:button-card
-            template: wn_alert
+            template: house_alert
             entity: binary_sensor.is_any_entry_sensor_open
             name: Doors & windows
             label: "[[[ return entity.state === 'on' ? 'Something is open' : 'All closed'; ]]]"
             grid_options:
               columns: full
           - type: custom:button-card
-            template: wn_status
+            template: house_status
             entity: alarm_control_panel.home_alarm
             name: Alarm
             grid_options:
               columns: full
           - type: custom:button-card
-            template: wn_status
+            template: house_status
             entity: person.kevin_mcdonald
             name: Kevin
             grid_options:
               columns: 6
           - type: custom:button-card
-            template: wn_status
+            template: house_status
             entity: person.jordan_cassino
             name: Jordan
             grid_options:

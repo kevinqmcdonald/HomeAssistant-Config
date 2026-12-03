@@ -95,7 +95,7 @@ Write `.claude/designs/<YYYY-MM-DD>-<slug>.md` with exactly these sections:
 ## Intent
 ## Feasibility        (the final table)
 ## Layout             (wide + narrow sketch, view type)
-## Components         (wn_* templates to reuse or add, with their variables)
+## Components         (house_* templates to reuse or add, with their variables)
 ## Entities           (id → element #; helpers/template sensors to create)
 ## Preview            (Artifact URL)
 ## Approved           (date, plus anything Kevin said to change during the build)

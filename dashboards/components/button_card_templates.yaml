@@ -3,7 +3,7 @@
 # House components - button-card templates
 #  Shared by every dashboard via
 #  `button_card_templates: !include components/button_card_templates.yaml`.
-#  Values come only from theme tokens (--wn-*); see
+#  Values come only from theme tokens (--house-*); see
 #  .claude/reference/dashboard-style-guide.md for the component index.
 # -------------------------------------------------------------------
 ######################################################################
@@ -13,73 +13,137 @@
 # Set grid_options `rows: auto` on every card: section_mode defaults to 2 rows (120px).
 # v7 re-renders when any entity read through states[...] changes, so there is no
 # triggers_update.
-wn_base:
+house_base:
   section_mode: true
   show_state: false
   styles:
     card:
-      - min-height: var(--wn-touch-min)
-      - padding: var(--wn-gap)
-      - font-family: var(--wn-font)
-      - color: var(--wn-text)
+      - min-height: var(--house-touch-min)
+      - padding: var(--house-gap)
+      - font-family: var(--house-font)
+      - color: var(--house-text)
     name:
-      - font-size: var(--wn-font-md)
-      - color: var(--wn-text)
+      - font-size: var(--house-font-md)
+      - color: var(--house-text)
     label:
-      - font-size: var(--wn-font-sm)
-      - color: var(--wn-text-secondary)
+      - font-size: var(--house-font-sm)
+      - color: var(--house-text-secondary)
     state:
-      - font-size: var(--wn-font-sm)
-      - color: var(--wn-text-secondary)
+      - font-size: var(--house-font-sm)
+      - color: var(--house-text-secondary)
     icon:
-      - color: var(--wn-accent-gold)
-      - width: var(--wn-icon-size)
+      - color: var(--house-accent-active)
+      - width: var(--house-icon-size)
     # button-card positions icons absolutely, so the cell needs a size of its own
     # or the icon collapses in an auto-height row or a max-content column.
     img_cell:
-      - width: var(--wn-touch-min)
-      - height: var(--wn-icon-size)
+      - width: var(--house-touch-min)
+      - height: var(--house-icon-size)
 
 # Full-width status banner for a binary entity: warn styling when "on", ok when "off".
 # Set entity, name and label on the card.
-wn_alert:
-  template: wn_base
+house_alert:
+  template: house_base
   show_label: true
   layout: icon_name_label
   styles:
     grid:
       - grid-template-areas: '"i n" "i l"'
-      - grid-template-columns: var(--wn-touch-min) 1fr
+      - grid-template-columns: var(--house-touch-min) 1fr
       - justify-items: start
-      - column-gap: var(--wn-gap)
+      - column-gap: var(--house-gap)
     name:
-      - font-size: var(--wn-font-lg)
+      - font-size: var(--house-font-lg)
       - font-weight: 600
       - justify-self: start
       - text-align: left
     label:
       - justify-self: start
       - text-align: left
-      - font-size: var(--wn-font-lg)
-      - color: var(--wn-text)
+      - font-size: var(--house-font-lg)
+      - color: var(--house-text)
     icon:
-      - color: var(--wn-ok)
+      - color: var(--house-ok)
   state:
     - value: "on"
       icon: mdi:alert
       styles:
         card:
-          - border-color: var(--wn-warn)
-          - background: rgba(var(--wn-rgb-warn), 0.20)
+          - border-color: var(--house-warn)
+          - background: rgba(var(--house-rgb-warn), 0.20)
         icon:
-          - color: var(--wn-warn)
+          - color: var(--house-warn)
     - value: "off"
       icon: mdi:shield-check
 
+# Doors, windows and the gate: lists what's open. Also counts sensors that aren't
+# responding, so it never claims "All closed" without knowing. Taps through to the
+# Security dashboard's Sensors view. Used on Home and Security; set only grid_options.
+house_openings:
+  template: house_alert
+  entity: binary_sensor.is_any_entry_sensor_open
+  name: Doors & windows
+  variables:
+    sensors: >-
+      [[[
+        return ['binary_sensor.door_entry_sensors', 'binary_sensor.window_entry_sensors']
+          .flatMap(g => states[g]?.attributes.entity_id || [g])
+          .concat('binary_sensor.backyard_gate_sensor');
+      ]]]
+    open: >-
+      [[[
+        return variables.sensors
+          .filter(id => states[id]?.state === 'on')
+          .map(id => states[id].attributes.friendly_name.replace(' Sensor', ''));
+      ]]]
+    silent: >-
+      [[[
+        return variables.sensors.filter(id => !['on', 'off'].includes(states[id]?.state)).length;
+      ]]]
+  label: >-
+    [[[
+      const parts = [];
+      if (variables.open.length) parts.push('Open: ' + variables.open.join(', '));
+      if (variables.silent) parts.push(variables.silent + ' not responding');
+      return parts.join(' · ') || 'All closed';
+    ]]]
+  styles:
+    label:
+      - white-space: normal
+    icon:
+      - color: "[[[ return variables.silent ? 'var(--house-warn)' : 'var(--house-ok)'; ]]]"
+  tap_action:
+    action: navigate
+    navigation_path: /security-dashboard/sensors
+
+# Status banner for a computed check across several entities (no single entity).
+# Set name on the card; variables:
+#   issues   JS array of short problem strings; empty means OK (default [])
+#   ok_label label when there are no issues (default "OK")
+#   ok_icon  icon when there are no issues (default mdi:shield-check)
+#   tone     warn (default) or alert, for the problem styling
+house_check:
+  template: house_alert
+  variables:
+    issues: []
+    ok_label: OK
+    ok_icon: mdi:shield-check
+    tone: warn
+  icon: "[[[ return variables.issues.length ? 'mdi:alert' : variables.ok_icon; ]]]"
+  label: "[[[ return variables.issues.join(' · ') || variables.ok_label; ]]]"
+  styles:
+    label:
+      - white-space: normal
+    card:
+      - border-color: "[[[ return variables.issues.length ? `var(--house-${variables.tone})` : ''; ]]]"
+      - background: "[[[ return variables.issues.length ? `rgba(var(--house-rgb-${variables.tone}), 0.20)` : ''; ]]]"
+    icon:
+      - color: "[[[ return variables.issues.length ? `var(--house-${variables.tone})` : 'var(--house-ok)'; ]]]"
+
 # Key status readable across the room: small name above a large state.
 # Set entity and name on the card. Tap opens more-info.
-wn_status:
-  template: wn_base
+house_status:
+  template: house_base
   show_state: true
   layout: icon_name_state2nd
   tap_action:
@@ -87,24 +151,24 @@ wn_status:
   styles:
     grid:
       - grid-template-areas: '"i n" "i s"'
-      - grid-template-columns: var(--wn-touch-min) 1fr
-      - column-gap: var(--wn-gap)
+      - grid-template-columns: var(--house-touch-min) 1fr
+      - column-gap: var(--house-gap)
     name:
       - justify-self: start
-      - font-size: var(--wn-font-md)
-      - color: var(--wn-text-secondary)
-    # State shrinks from --wn-font-xl (28px) towards --wn-font-lg (20px) as the card
+      - font-size: var(--house-font-md)
+      - color: var(--house-text-secondary)
+    # State shrinks from --house-font-xl (28px) towards --house-font-lg (20px) as the card
     # narrows (container units), so a half-width card on the phone fits "Driving".
     card:
       - container-type: inline-size
     state:
       - justify-self: start
-      - font-size: clamp(var(--wn-font-lg), 12cqi, var(--wn-font-xl))
+      - font-size: clamp(var(--house-font-lg), 12cqi, var(--house-font-xl))
       - font-weight: 600
-      - color: var(--wn-text)
+      - color: var(--house-text)
       - white-space: normal
       - text-align: left
-    # Icon follows the theme's state colour (e.g. disarmed / home = --wn-ok green),
+    # Icon follows the theme's state colour (e.g. disarmed / home = --house-ok green),
     # so it matches tiles and badges for the same entity. Gold if the theme has none.
     # A person/device_tracker in any other zone uses HA's "zone" state colour.
     # Unknown / unavailable is grey, so it never looks like a real state.
@@ -113,21 +177,21 @@ wn_status:
           [[[
             const d = entity.entity_id.split('.')[0];
             let s = entity.state;
-            if (['unknown', 'unavailable'].includes(s)) return 'var(--wn-text-secondary)';
+            if (['unknown', 'unavailable'].includes(s)) return 'var(--house-text-secondary)';
             if (['person', 'device_tracker'].includes(d) && !['home', 'not_home'].includes(s)) s = 'zone';
-            return `var(--state-${d}-${s}-color, var(--wn-accent-gold))`;
+            return `var(--state-${d}-${s}-color, var(--house-accent-active))`;
           ]]]
 
 # One-tap action, highlighted while the entity is in `active_state`.
 # Set entity, name, icon, tap_action (and confirmation) on the card.
 # Icon beside the name on wide screens, above it on the phone.
-wn_action:
-  template: wn_base
+house_action:
+  template: house_base
   layout: icon_name
   variables:
     active_state: ""
     active: "[[[ return entity.state === variables.active_state; ]]]"
-    color: "[[[ return variables.active_state === 'disarmed' ? 'var(--wn-ok)' : 'var(--primary-color)'; ]]]"
+    color: "[[[ return variables.active_state === 'disarmed' ? 'var(--house-ok)' : 'var(--primary-color)'; ]]]"
   styles:
     grid:
       - grid-template-areas: '"i n"'
@@ -135,15 +199,15 @@ wn_action:
       - justify-content: center
       - column-gap: 10px
     img_cell:
-      - width: var(--wn-icon-size)
+      - width: var(--house-icon-size)
     card:
-      - padding: var(--wn-gap) 8px
-      - background: "[[[ return variables.active ? `color-mix(in srgb, ${variables.color} 26%, var(--wn-surface))` : ''; ]]]"
+      - padding: var(--house-gap) 8px
+      - background: "[[[ return variables.active ? `color-mix(in srgb, ${variables.color} 26%, var(--house-surface))` : ''; ]]]"
       - border-color: "[[[ return variables.active ? variables.color : ''; ]]]"
     name:
       - font-weight: 500
     icon:
-      - color: var(--wn-text)
+      - color: var(--house-text)
   extra_styles: |
     @media (max-width: 1023px) {
       #container {
@@ -157,12 +221,12 @@ wn_action:
 
 # Attention notice: icon and a short label. Show it with a visibility condition.
 # tone: warn (amber, default) or info (blue).
-wn_notice:
-  template: wn_base
+house_notice:
+  template: house_base
   layout: icon_name
   variables:
     tone: warn
-    color: "[[[ return variables.tone === 'info' ? 'var(--primary-color)' : 'var(--wn-warn)'; ]]]"
+    color: "[[[ return variables.tone === 'info' ? 'var(--primary-color)' : 'var(--house-warn)'; ]]]"
   styles:
     grid:
       - grid-template-areas: '"i n"'
@@ -171,7 +235,7 @@ wn_notice:
     img_cell:
       - width: 36px
     card:
-      - padding: var(--wn-gap) 10px
+      - padding: var(--house-gap) 10px
       - border-color: "[[[ return `color-mix(in srgb, ${variables.color} 55%, transparent)`; ]]]"
     name:
       - justify-self: start
@@ -182,8 +246,8 @@ wn_notice:
 
 # Package counts for one carrier. variables: transit, delivered (entity IDs), logo (path).
 # Dimmed when both counts are 0.
-wn_carrier:
-  template: wn_base
+house_carrier:
+  template: house_base
   show_label: true
   show_entity_picture: true
   show_icon: true
@@ -202,20 +266,20 @@ wn_carrier:
   styles:
     grid:
       - grid-template-areas: '"i n" "i l"'
-      - grid-template-columns: var(--wn-touch-min) 1fr
-      - column-gap: var(--wn-gap)
+      - grid-template-columns: var(--house-touch-min) 1fr
+      - column-gap: var(--house-gap)
     img_cell:
-      - height: var(--wn-touch-min)
+      - height: var(--house-touch-min)
     card:
-      - padding: 8px var(--wn-gap)
+      - padding: 8px var(--house-gap)
     name:
       - justify-self: start
       - font-weight: 500
-      - color: "[[[ return variables.idle ? 'var(--wn-text-secondary)' : 'var(--wn-text)'; ]]]"
+      - color: "[[[ return variables.idle ? 'var(--house-text-secondary)' : 'var(--house-text)'; ]]]"
     label:
       - justify-self: start
-      - font-size: var(--wn-font-md)
-      - color: "[[[ return variables.n_transit > 0 ? 'var(--wn-accent-gold)' : 'var(--wn-text-secondary)'; ]]]"
+      - font-size: var(--house-font-md)
+      - color: "[[[ return variables.n_transit > 0 ? 'var(--house-accent-active)' : 'var(--house-text-secondary)'; ]]]"
     entity_picture:
       - width: 40px
       - height: 40px

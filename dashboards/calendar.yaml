@@ -42,7 +42,7 @@ views:
             <<: &base
               color_scheme: dark
               # Header: no header_color, so the card's default var(--primary-color)
-              # applies. In Carbon that is #90caf9, the --wn-accent-blue value. The card
+              # applies. In Carbon that is #90caf9, the --house-accent-primary value. The card
               # picks dark header text for contrast on its own.
               # Carbon overrides, injected into the card's own shadow root. This card
               # renders no ha-card, so card_mod can't reach it. Selectors are from
@@ -59,8 +59,8 @@ views:
               uix:
                 style: |
                   :host {
-                    --calendar-background: var(--wn-surface);
-                    --calendar-grid-color: var(--wn-border);
+                    --calendar-background: var(--house-surface);
+                    --calendar-grid-color: var(--house-border);
                   }
                   .calendar-container.dark-mode .week-standard-container,
                   .calendar-container.dark-mode .day-cell,
@@ -77,12 +77,12 @@ views:
                   .calendar-container.dark-mode .day-time-slot,
                   .calendar-container.dark-mode .time-slot-label,
                   .calendar-container.dark-mode .empty-state {
-                    background: var(--wn-surface);
-                    color: var(--wn-text);
+                    background: var(--house-surface);
+                    color: var(--house-text);
                   }
                   .calendar-container.dark-mode .day-cell:hover,
                   .calendar-container.dark-mode .day-cell.other-month {
-                    background: var(--wn-surface-strong);
+                    background: var(--house-surface-strong);
                   }
                   .calendar-container.dark-mode .month-year {
                     color: var(--header-text-color);
@@ -97,11 +97,11 @@ views:
                     background: var(--header-control-bg-hover);
                   }
                   .nav-button {
-                    width: var(--wn-touch-min);
-                    height: var(--wn-touch-min);
+                    width: var(--house-touch-min);
+                    height: var(--house-touch-min);
                   }
                   .today-button {
-                    min-height: var(--wn-touch-min);
+                    min-height: var(--house-touch-min);
                   }
               first_day_of_week: 0
               week_days: [0, 1, 2, 3, 4, 5, 6]

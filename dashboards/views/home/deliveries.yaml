@@ -28,7 +28,7 @@ sections:
       - type: heading
         heading: Packages today
       - type: custom:button-card
-        template: wn_carrier
+        template: house_carrier
         name: USPS
         variables:
           transit: sensor.package_tracker_mail_usps_packages
@@ -38,7 +38,7 @@ sections:
           columns: full
           rows: auto
       - type: custom:button-card
-        template: wn_carrier
+        template: house_carrier
         name: UPS
         variables:
           transit: sensor.package_tracker_mail_ups_packages
@@ -48,7 +48,7 @@ sections:
           columns: full
           rows: auto
       - type: custom:button-card
-        template: wn_carrier
+        template: house_carrier
         name: FedEx
         variables:
           transit: sensor.package_tracker_mail_fedex_packages
@@ -58,7 +58,7 @@ sections:
           columns: full
           rows: auto
       - type: custom:button-card
-        template: wn_carrier
+        template: house_carrier
         name: Amazon
         variables:
           transit: sensor.package_tracker_mail_amazon_packages
@@ -68,7 +68,7 @@ sections:
           columns: full
           rows: auto
       - type: custom:button-card
-        template: wn_carrier
+        template: house_carrier
         name: Walmart
         variables:
           transit: sensor.package_tracker_mail_walmart_packages
@@ -90,18 +90,18 @@ sections:
         card_mod:
           style: |
             ha-card .tracking-link {
-              min-height: var(--wn-touch-min);
+              min-height: var(--house-touch-min);
               overflow-wrap: anywhere;
             }
             ha-card .copy-button {
-              min-width: var(--wn-touch-min);
-              min-height: var(--wn-touch-min);
+              min-width: var(--house-touch-min);
+              min-height: var(--house-touch-min);
               justify-content: center;
               flex: none;
             }
             ha-card .tracking-link ha-icon,
             ha-card .copy-button ha-icon {
-              --mdc-icon-size: var(--wn-font-lg);
+              --mdc-icon-size: var(--house-font-lg);
             }
             ha-card .package-header {
               margin-bottom: 0;
