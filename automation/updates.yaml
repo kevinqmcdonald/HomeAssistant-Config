@@ -1,0 +1,215 @@
+######################################################################
+# -------------------------------------------------------------------
+# Updates - Auto-install low-risk updates, weekly digest for the rest
+# -------------------------------------------------------------------
+######################################################################
+# Risk tiers, by what each kind of update needs to take effect:
+# - HACS cards and themes (device model "plugin" / "theme" on the
+#   marketplace integration): only a browser refresh. Installed
+#   automatically right after the nightly automatic backup, so a known-good
+#   backup always predates them. HACS updates can't take a backup themselves.
+# - HACS integrations (device model "integration"): need an HA restart, and
+#   some (Alexa Media Player) break now and then. Listed in the Sunday
+#   digest, installed only from its button; restart is a separate tap.
+# - Add-ons: use Supervisor's own per-add-on "Auto update" switch, not YAML.
+# - Core: alert only once a .1 (or later) patch is out; .0 releases tend to
+#   get fixes within a week. Check breaking changes before installing.
+# - OS, Supervisor and device firmware (ZBT-2, Zigbee bulbs/switches): listed
+#   in the digest, installed by hand from Settings > System > Updates.
+- id: updates_auto_install_frontend
+  alias: Updates - Auto-install cards and themes after nightly backup
+  description: Installs pending HACS card and theme updates once the nightly automatic backup succeeds.
+  mode: single
+  triggers:
+  - trigger: state
+    entity_id: sensor.backup_last_successful_automatic_backup
+    not_from:
+    - unavailable
+    - unknown
+    not_to:
+    - unavailable
+    - unknown
+  variables:
+    targets: >-
+      {%- set ns = namespace(out=[]) -%}
+      {%- for e in states.update | selectattr('state', 'eq', 'on') | map(attribute='entity_id')
+                   | select('in', integration_entities('marketplace')) -%}
+        {%- if device_attr(device_id(e), 'model') in ['plugin', 'theme'] -%}
+          {%- set ns.out = ns.out + [e] -%}
+        {%- endif -%}
+      {%- endfor -%}
+      {{ ns.out }}
+    includes_theme: >-
+      {{ targets | select('is_device_attr', 'model', 'theme') | list | count > 0 }}
+  conditions:
+  - condition: template
+    value_template: "{{ targets | count > 0 }}"
+  actions:
+  - action: update.install
+    target:
+      entity_id: "{{ targets }}"
+    continue_on_error: true
+  - if:
+    - condition: template
+      value_template: "{{ includes_theme }}"
+    then:
+    - action: frontend.reload_themes
+  - action: persistent_notification.create
+    data:
+      notification_id: updates_auto_installed
+      title: Cards and themes updated
+      message: |-
+        Installed after the nightly backup. Refresh the browser or app to load them.
+        {% for e in targets %}
+        • {{ device_name(e) or e }} → {{ state_attr(e, 'latest_version') }}
+        {%- endfor %}
+
+- id: updates_weekly_digest
+  alias: Updates - Sunday morning digest
+  description: Sends one phone notification listing every pending update, grouped by risk.
+  mode: single
+  triggers:
+  - trigger: time
+    at: "09:00:00"
+  conditions:
+  - condition: time
+    weekday: sun
+  - condition: template
+    value_template: "{{ states.update | selectattr('state', 'eq', 'on') | list | count > 0 }}"
+  actions:
+  - variables:
+      core_ids:
+      - update.home_assistant_core_update
+      - update.home_assistant_operating_system_update
+      - update.home_assistant_supervisor_update
+      marketplace_pending: >-
+        {{ states.update
+           | selectattr('state', 'eq', 'on')
+           | map(attribute='entity_id')
+           | select('in', integration_entities('marketplace'))
+           | list }}
+      message: |-
+        {%- set ns = namespace(system=[], integ=[], other=[]) -%}
+        {%- for s in states.update | selectattr('state', 'eq', 'on') -%}
+          {%- set e = s.entity_id -%}
+          {%- set latest = state_attr(e, 'latest_version') | string -%}
+          {%- set line = '• ' ~ (device_name(e) or entity_name(e) or e) ~ ' '
+                         ~ state_attr(e, 'installed_version') ~ ' → ' ~ latest -%}
+          {%- if e in core_ids -%}
+            {%- set patch = (latest.split('.') + ['0', '0', '0'])[2] | int(0) -%}
+            {%- set waiting = e == core_ids[0] and patch < 1 -%}
+            {%- set ns.system = ns.system + [line ~ (' (waiting for .1)' if waiting else '')] -%}
+          {%- elif device_attr(device_id(e), 'model') == 'integration' -%}
+            {%- set ns.integ = ns.integ + [line] -%}
+          {%- else -%}
+            {%- set ns.other = ns.other + [line] -%}
+          {%- endif -%}
+        {%- endfor -%}
+        {%- set sections = [] -%}
+        {%- if ns.system -%}
+          {%- set sections = sections + ['System:\n' ~ ns.system | join('\n')] -%}
+        {%- endif -%}
+        {%- if ns.integ -%}
+          {%- set sections = sections + ['Integrations (restart needed):\n' ~ ns.integ | join('\n')] -%}
+        {%- endif -%}
+        {%- if ns.other -%}
+          {%- set sections = sections + ['Other:\n' ~ ns.other | join('\n')] -%}
+        {%- endif -%}
+        {{ sections | join('\n\n') }}
+  - action: notify.mobile_app_kevin_s_phone
+    data:
+      title: Home Assistant updates
+      message: "{{ message }}"
+      data:
+        tag: updates_digest
+        actions: >-
+          {{ ([{'action': 'UPDATES_INSTALL_MARKETPLACE', 'title': 'Install HACS updates'}]
+              if marketplace_pending | count > 0 else [])
+             + [{'action': 'URI', 'title': 'Open Updates', 'uri': '/config/updates'}] }}
+
+- id: updates_core_ready
+  alias: Updates - Core patch release ready
+  description: Alerts once a Core release has a .1 or later patch out, so .0 regressions are usually fixed.
+  mode: single
+  triggers:
+  - trigger: state
+    entity_id: update.home_assistant_core_update
+    attribute: latest_version
+  conditions:
+  - condition: state
+    entity_id: update.home_assistant_core_update
+    state: "on"
+  - condition: template
+    value_template: >-
+      {% set latest = state_attr('update.home_assistant_core_update', 'latest_version') | string %}
+      {{ trigger.from_state is not none
+         and (latest.split('.') + ['0', '0', '0'])[2] | int(0) >= 1 }}
+  actions:
+  - action: notify.mobile_app_kevin_s_phone
+    data:
+      title: Home Assistant {{ state_attr('update.home_assistant_core_update', 'latest_version') }} is ready
+      message: >-
+        Installed: {{ state_attr('update.home_assistant_core_update', 'installed_version') }}.
+        Check the breaking changes (or ask Claude to) before installing.
+      data:
+        tag: updates_core
+        actions:
+        - action: URI
+          title: Release notes
+          uri: "{{ state_attr('update.home_assistant_core_update', 'release_url') }}"
+        - action: URI
+          title: Open Updates
+          uri: /config/updates
+
+- id: updates_notification_actions
+  alias: Updates - Handle digest buttons
+  description: Installs pending HACS updates or restarts HA when a digest notification button is tapped.
+  mode: single
+  triggers:
+  - trigger: event
+    event_type: mobile_app_notification_action
+    event_data:
+      action: UPDATES_INSTALL_MARKETPLACE
+    id: install
+  - trigger: event
+    event_type: mobile_app_notification_action
+    event_data:
+      action: UPDATES_RESTART
+    id: restart
+  actions:
+  - choose:
+    - conditions:
+      - condition: trigger
+        id: install
+      sequence:
+      - variables:
+          targets: >-
+            {{ states.update
+               | selectattr('state', 'eq', 'on')
+               | map(attribute='entity_id')
+               | select('in', integration_entities('marketplace'))
+               | list }}
+          needs_restart: >-
+            {{ targets | select('is_device_attr', 'model', 'integration') | list | count > 0 }}
+      - condition: template
+        value_template: "{{ targets | count > 0 }}"
+      - action: update.install
+        target:
+          entity_id: "{{ targets }}"
+        continue_on_error: true
+      - action: notify.mobile_app_kevin_s_phone
+        data:
+          title: HACS updates installed
+          message: >-
+            Installed {{ targets | count }} update{{ 's' if targets | count != 1 }}.
+            {{ 'Restart Home Assistant to load the new integrations.' if needs_restart else 'No restart needed.' }}
+          data:
+            tag: updates_digest
+            actions: >-
+              {{ [{'action': 'UPDATES_RESTART', 'title': 'Restart now'}] if needs_restart else [] }}
+    - conditions:
+      - condition: trigger
+        id: restart
+      sequence:
+      # homeassistant.restart runs a config check first and refuses to restart on errors.
+      - action: homeassistant.restart
