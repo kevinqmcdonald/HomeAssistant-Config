@@ -11,9 +11,8 @@ views:
           - type: tile
             entity: light.living_room
             color: "rgba(var(--rgb-primary-color), 0.2)"
-          - type: custom:mushroom-entity-card
+          - type: custom:button-card
             entity: light.kitchen
-            icon_color: red
             tap_action:
               action: navigate
               navigation_path: "#bedroom"

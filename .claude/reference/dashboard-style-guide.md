@@ -50,7 +50,7 @@ colour literals outside `themes/`.
 | `--house-font` | Font family (sans-serif) | `Roboto` (bundled with HA), then system sans-serif |
 | `--house-font-xs` … `--house-font-xl` | Type scale (5 steps) | `12 / 14 / 16 / 20 / 28px` |
 
-When a card needs an RGB triplet (e.g. Mushroom `--rgb-*`), the theme defines it next
+When a card needs an RGB triplet (e.g. HA's `--rgb-*` variables), the theme defines it next
 to the token, and cards use `rgba(var(--rgb-…), alpha)`. Lint allows that pattern.
 
 ## 3. Card preference order
@@ -58,11 +58,10 @@ to the token, and cards use `rgba(var(--rgb-…), alpha)`. Lint allows that patt
 Use the first option that can do the job:
 
 1. **Built-in cards**: `tile` (with `features`), `heading`, badges, `entities`, `markdown`, and so on.
-2. **Mushroom** (`custom:mushroom-*`): it follows the theme through `--mush-*`.
-3. **House templates**: `custom:button-card` with `template: house_*` from
+2. **House templates**: `custom:button-card` with `template: house_*` from
    [dashboards/components/button_card_templates.yaml](../../dashboards/components/button_card_templates.yaml).
    A new repeated pattern becomes a new `house_*` template, never copy-pasted card YAML.
-4. **Other installed cards**: only when 1–3 can't do it (camera, calendar, radar, Spotify…).
+3. **Other installed cards**: only when 1–2 can't do it (camera, calendar, radar, Spotify…).
    Name the reason in the design note.
 
 A new HACS install is allowed, but the design note must propose it explicitly and Kevin
@@ -89,7 +88,7 @@ must approve it. After installing, add it to `installed-cards.yaml` and the cata
   with `grid-template-areas` and a `mediaquery:` block for `(max-width: 1023px)`.
 - Every view has a stable `path` (lint warns otherwise).
 - Phone: a single column, no horizontal scroll, the most-used controls in the top two
-  screens. Pop-ups (Bubble Card `pop-up` or browser_mod) for detail.
+  screens. Pop-ups (browser_mod `popup-card`) for detail.
 - Desktop: avoid stretched tiles. Cap the width with `max_columns` or empty columns rather
   than full-width cards.
 

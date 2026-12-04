@@ -63,7 +63,7 @@ These rules have no exceptions, whatever the caller asks:
      a view whose visibility rules depend on height. Say what you couldn't see.
    - **Blank vs empty.** Don't re-capture blank icons or spinners. Report them as "verify
      on real device".
-     The engine has shown blank Mushroom icons that may not happen on real clients. A
+     The engine has shown blank icons that may not happen on real clients. A
      card that is *legitimately* empty (e.g. auto-entities with no matches, a filter list
      with nothing to show) is not a render failure. Check the config and state, and
      report it as a design warning ("looks broken when empty").

@@ -17,9 +17,9 @@ views:
             entities: [calendar.home]
             card_mod:
               style: ".event-title { font-weight: bold; }"
-          - type: custom:mushroom-template-card
+          - type: custom:button-card
             primary: "{% set x = states('sensor.a') | int(0) %}{% if x > 10 %}High value here{% else %}Low value here{% endif %}"
-          - type: custom:mushroom-template-card
+          - type: custom:button-card
             primary: "{% set x = states('sensor.a') | int(0) %}{% if x > 10 %}High value here{% else %}Low value here{% endif %}"
   - title: Two
     cards: []
