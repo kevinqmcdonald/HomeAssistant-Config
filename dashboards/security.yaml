@@ -1,7 +1,7 @@
 ######################################################################
 # -------------------------------------------------------------------
 # Security dashboard
-#  Read-only alarm, openings, smoke/CO, device health and cameras in
+#  Read-only alarm, front door lock, openings, smoke/CO, device health and cameras in
 #  the Carbon theme. No arm/disarm controls: arming happens in Ring.
 #  Design: .claude/designs/2026-12-03-security-dashboard.md
 #  Needs packages/security.yaml (entry groups and battery minimums).

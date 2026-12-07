@@ -26,6 +26,28 @@ sections:
         grid_options:
           columns: full
           rows: auto
+      # Front door lock: read-only, flagged when it isn't locked. Tap opens
+      # more-info (HA's own dialog has the lock controls).
+      - type: custom:button-card
+        template: house_check
+        entity: lock.front_door_lock
+        name: Front door lock
+        variables:
+          ok_label: Locked
+          ok_icon: mdi:lock
+          issues: >-
+            [[[
+              const s = entity?.state;
+              if (s === 'locked') return [];
+              const words = {unlocked: 'Unlocked', open: 'Open', jammed: 'Jammed',
+                locking: 'Locking…', unlocking: 'Unlocking…', opening: 'Opening…'};
+              return [words[s] || 'Not responding'];
+            ]]]
+        tap_action:
+          action: more-info
+        grid_options:
+          columns: full
+          rows: auto
       - type: custom:button-card
         template: house_openings
         grid_options:

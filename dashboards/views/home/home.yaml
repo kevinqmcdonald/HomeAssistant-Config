@@ -66,6 +66,21 @@ sections:
         grid_options:
           columns: 6
           rows: auto
+      # Kitchen now-playing. The "Music playing" notice below covers the other
+      # rooms and hides while this tile shows.
+      - type: tile
+        entity: media_player.kitchen_echo_dot
+        name: Kitchen
+        show_entity_picture: true
+        state_content: [media_artist, media_title]
+        features:
+          - type: media-player-playback
+        visibility:
+          - condition: state
+            entity: binary_sensor.kitchen_speaker_playing_music
+            state: "on"
+        grid_options:
+          columns: full
       - type: custom:button-card
         template: house_notice
         entity: binary_sensor.music_playing_anywhere
@@ -80,6 +95,9 @@ sections:
           - condition: state
             entity: binary_sensor.music_playing_anywhere
             state: "on"
+          - condition: state
+            entity: binary_sensor.kitchen_speaker_playing_music
+            state_not: "on"
         grid_options:
           columns: 6
           rows: auto
@@ -213,28 +231,20 @@ sections:
         show_forecast: true
         grid_options:
           columns: full
-      - type: tile
+      - type: custom:button-card
+        template: house_level
         entity: sensor.outdoor_uv_index
         name: UV index
-        color: primary
-        state_content: [state, level]
-        features:
-          - type: bar-gauge
-            min: 0
-            max: 14
         grid_options:
           columns: 6
-      - type: tile
+          rows: auto
+      - type: custom:button-card
+        template: house_level
         entity: sensor.outdoor_air_quality
         name: Air quality
-        color: primary
-        state_content: [state, level]
-        features:
-          - type: bar-gauge
-            min: 0
-            max: 350
         grid_options:
           columns: 6
+          rows: auto
       - type: custom:weather-radar-card
         data_source: NOAA
         theme_mode: dark

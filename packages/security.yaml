@@ -2,6 +2,17 @@
 # -------------------------------------------------------------------
 # Security - Sensors, helpers, automations, scripts, and Lovelace assets
 #  for home security system
+#
+#  Front door lock (added 2026-12-07): lock.front_door_lock, over MQTT,
+#  with sensor.front_door_lock_battery and binary_sensor.front_door_lock_tamper
+#  on the same device. No "open" (unlatch) feature.
+#  - Its battery is in "Minimum sensor battery", so the low-battery checks
+#    and the Security > Devices banner cover it.
+#  - Its tamper sensor needs nothing here: the Devices banner and the Tamper
+#    section match every binary_sensor.*_tamper.
+#  - Unlocked is deliberately NOT part of "Is any entry sensor open". That
+#    sensor means doors/windows/gate open; the dashboard shows the lock as
+#    its own status.
 # -------------------------------------------------------------------
 ######################################################################
 binary_sensor:
@@ -52,6 +63,7 @@ sensor:
       - sensor.primary_bedroom_window_sensor_2_battery
       - sensor.living_room_window_sensor_1_battery
       - sensor.living_room_window_sensor_2_battery
+      - sensor.front_door_lock_battery
 
   - platform: group
     name: "Minimum keypad battery"

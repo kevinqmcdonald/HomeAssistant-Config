@@ -91,6 +91,15 @@ sections:
         name: Gate
         grid_options:
           columns: 6
+      # Status only: the icon would toggle the lock by default, so it opens
+      # more-info instead (the dashboard has no lock controls).
+      - type: tile
+        entity: lock.front_door_lock
+        name: Front lock
+        icon_tap_action:
+          action: more-info
+        grid_options:
+          columns: 6
 
   - type: grid
     background: true
@@ -195,6 +204,7 @@ sections:
             - {entity_id: sensor.entryway_alarm_keypad_battery, options: {type: tile, name: Entry keypad}}
             - {entity_id: sensor.living_room_alarm_keypad_battery, options: {type: tile, name: Living keypad}}
             - {entity_id: sensor.ring_z_wave_range_extender_battery, options: {type: tile, name: Z-Wave extender}}
+            - {entity_id: sensor.front_door_lock_battery, options: {type: tile, name: Front lock}}
             - {entity_id: sensor.front_door_entry_sensor_battery, options: {type: tile, name: Front door}}
             - {entity_id: sensor.back_door_entry_sensor_battery, options: {type: tile, name: Back door}}
             - {entity_id: sensor.backyard_gate_sensor_battery, options: {type: tile, name: Backyard gate}}

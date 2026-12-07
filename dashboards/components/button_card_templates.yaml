@@ -182,6 +182,57 @@ house_status:
             return `var(--state-${d}-${s}-color, var(--house-accent-active))`;
           ]]]
 
+# A reading on a scale: the value as a large state with its level word on the line
+# below ("3.4" / "Moderate"), both coloured by the entity's `severity` attribute
+# (1 = best) so the band reads at a glance. The word always shows, so meaning never
+# relies on colour alone.
+# 1 ok (green), 2 accent-active (amber), 3 warn (orange), 4 alert (red),
+# 5 and up accent-secondary (purple). No reading: grey "No data".
+# The word has its own line, and on the phone the icon sits above the text, because
+# a half-width phone card leaves about 89px beside the icon: too narrow for
+# "Hazardous" or "Slightly Unhealthy" at a readable size.
+# Set entity and name on the card. Needs `level` and `severity` attributes
+# (packages/outdoor_conditions.yaml).
+house_level:
+  template: house_status
+  show_label: true
+  variables:
+    severity: "[[[ return parseInt(entity?.attributes.severity) || 0; ]]]"
+    color: >-
+      [[[
+        const tones = ['var(--house-text-secondary)', 'var(--house-ok)',
+          'var(--house-accent-active)', 'var(--house-warn)', 'var(--house-alert)',
+          'var(--house-accent-secondary)'];
+        return tones[Math.min(variables.severity, 5)];
+      ]]]
+  state_display: "[[[ return variables.severity ? entity.state : 'No data'; ]]]"
+  label: "[[[ return variables.severity ? entity.attributes.level : ''; ]]]"
+  styles:
+    grid:
+      - grid-template-areas: '"i n" "i s" "i l"'
+    state:
+      - color: "[[[ return variables.color; ]]]"
+    label:
+      - justify-self: start
+      - text-align: left
+      - white-space: normal
+      - font-size: var(--house-font-lg)
+      - font-weight: 600
+      - color: "[[[ return variables.color; ]]]"
+    img_cell:
+      - justify-self: start
+    icon:
+      - color: "[[[ return variables.color; ]]]"
+  extra_styles: |
+    @media (max-width: 1023px) {
+      #container {
+        grid-template-areas: "i" "n" "s" "l" !important;
+        grid-template-columns: 1fr !important;
+        align-content: start;
+        row-gap: 2px;
+      }
+    }
+
 # One-tap action, highlighted while the entity is in `active_state`.
 # Set entity, name, icon, tap_action (and confirmation) on the card.
 # Icon beside the name on wide screens, above it on the phone.

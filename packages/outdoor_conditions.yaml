@@ -1,8 +1,11 @@
 ######################################################################
 # -------------------------------------------------------------------
 # Outdoor conditions - UV index and air quality with a level word
-#  The state stays numeric so a tile's bar-gauge can draw it. The word
-#  (Low, Good...) is the `level` attribute, shown with state_content.
+#  The state stays numeric (history, graphs). The word (Low, Good...) is
+#  the `level` attribute, and `severity` ranks it (1 = best), so the Home
+#  view's house_level cards colour by number instead of matching words.
+#  Each sensor lists its band edges once and both attributes count against
+#  them, so the word and the rank can't disagree.
 #  In YAML because template helpers made in the UI can't set attributes.
 #  Source: the sensors behind weather.local_weather_tracker.
 # -------------------------------------------------------------------
@@ -15,14 +18,15 @@ template:
         state_class: measurement
         state: "{{ states('sensor.local_weather_tracker_live_uv_index') | float(0) | round(1) }}"
         availability: "{{ has_value('sensor.local_weather_tracker_live_uv_index') }}"
+        # Bands: <=3 Low, <=6 Moderate, <=8 High, <=11 Very High, above Extreme.
         attributes:
           level: >-
             {% set uv = states('sensor.local_weather_tracker_live_uv_index') | float(0) %}
-            {% if uv <= 3 %}Low
-            {% elif uv <= 6 %}Moderate
-            {% elif uv <= 8 %}High
-            {% elif uv <= 11 %}Very High
-            {% else %}Extreme{% endif %}
+            {% set i = [3, 6, 8, 11] | select('lt', uv) | list | count %}
+            {{ ['Low', 'Moderate', 'High', 'Very High', 'Extreme'][i] }}
+          severity: >-
+            {% set uv = states('sensor.local_weather_tracker_live_uv_index') | float(0) %}
+            {{ ([3, 6, 8, 11] | select('lt', uv) | list | count) + 1 }}
 
       - name: "Outdoor air quality"
         unique_id: outdoor_air_quality
@@ -30,12 +34,13 @@ template:
         state_class: measurement
         state: "{{ states('sensor.local_weather_tracker_air_quality') | int(0) }}"
         availability: "{{ has_value('sensor.local_weather_tracker_air_quality') }}"
+        # Bands (US AQI): <=50 Good, <=100 Moderate, <=150 Slightly Unhealthy,
+        # <=200 Unhealthy, <=300 Very Unhealthy, above Hazardous.
         attributes:
           level: >-
             {% set aqi = states('sensor.local_weather_tracker_air_quality') | int(0) %}
-            {% if aqi <= 50 %}Good
-            {% elif aqi <= 100 %}Moderate
-            {% elif aqi <= 150 %}Slightly Unhealthy
-            {% elif aqi <= 200 %}Unhealthy
-            {% elif aqi <= 300 %}Very Unhealthy
-            {% else %}Hazardous{% endif %}
+            {% set i = [50, 100, 150, 200, 300] | select('lt', aqi) | list | count %}
+            {{ ['Good', 'Moderate', 'Slightly Unhealthy', 'Unhealthy', 'Very Unhealthy', 'Hazardous'][i] }}
+          severity: >-
+            {% set aqi = states('sensor.local_weather_tracker_air_quality') | int(0) %}
+            {{ ([50, 100, 150, 200, 300] | select('lt', aqi) | list | count) + 1 }}

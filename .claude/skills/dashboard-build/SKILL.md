@@ -58,10 +58,12 @@ deploys**, and never writes real dashboards, themes or resources.
 Each report starts with `RESULT: PASS` or `RESULT: FAIL (…)`.
 
 **5. Fix loop.** If either says FAIL, fix the errors in the YAML (not in scratch), then
-repeat steps 2–4. An error whose fix belongs in the **theme** (e.g. built-in tile feature
-buttons are about 42px tall, under the 48px minimum, which needs `--feature-height` in the
-theme) is not a YAML fix. Don't work around it with `card_mod`. List it in the hand-over
-as "theme change needed" and treat it as resolved for this loop. Stop after **3 rounds**, even if errors remain. Warnings don't block.
+repeat steps 2–4. An error whose fix belongs in the **theme** (e.g. a token or a size that
+every card of a type gets wrong) is not a YAML fix. Don't work around it with `card_mod`.
+Read the theme first: it may already handle it. For example, Carbon sets `feature-height`
+to `--house-touch-min`, so built-in tile feature buttons are already 48px. If the theme
+really needs changing, list it in the hand-over as "theme change needed" and treat it as
+resolved for this loop. Stop after **3 rounds**, even if errors remain. Warnings don't block.
 List them in the hand-over.
 
 **6. Hand-over to Kevin.** Capture the main view yourself at the three sizes
