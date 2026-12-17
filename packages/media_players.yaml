@@ -3,6 +3,14 @@
 # Media Players - Sensors, helpers, automations, scripts, and Lovelace assets
 #  for Home Assistant Media Players
 # -------------------------------------------------------------------
+# Limits: only music on the SpotifyPlus Home account counts. Other Spotify
+#   accounts, other services and Bluetooth don't turn these sensors on.
+#   SpotifyPlus polls Spotify every 30 s, so these sensors can lag by that much.
+#
+# The names in the lists are Spotify Connect device names (the "source" attribute).
+#   Update them if a speaker is renamed in the Alexa app. "Down Stairs" is the
+#   Alexa group holding the kitchen Echo Dot and the primary bedroom Echo Show.
+# -------------------------------------------------------------------
 ######################################################################
 media_player:
   - platform: group
@@ -27,24 +35,24 @@ template:
         icon: mdi:music
         device_class: "sound"
         state: >
-          {{ is_state("media_player.primary_bedroom_echo_show_2", "playing") and
-          state_attr("media_player.primary_bedroom_echo_show_2", "media_title") is not none }}
+          {{ is_state("media_player.spotifyplus_home", "playing") and
+          state_attr("media_player.spotifyplus_home", "source") in ["Bedroom Show", "Down Stairs"] }}
   - binary_sensor:
       - name: "Office speaker playing music"
         unique_id: office_speaker_playing_music
         icon: mdi:music
         device_class: "sound"
         state: >
-          {{ is_state("media_player.office_echo_dot_2", "playing") and
-          state_attr("media_player.office_echo_dot_2", "media_title") is not none }}
+          {{ is_state("media_player.spotifyplus_home", "playing") and
+          state_attr("media_player.spotifyplus_home", "source") in ["Office Speaker2"] }}
   - binary_sensor:
       - name: "Kitchen speaker playing music"
         unique_id: kitchen_speaker_playing_music
         icon: mdi:music
         device_class: "sound"
         state: >
-          {{ is_state("media_player.kitchen_echo_dot", "playing") and
-          state_attr("media_player.kitchen_echo_dot", "media_title") is not none }}
+          {{ is_state("media_player.spotifyplus_home", "playing") and
+          state_attr("media_player.spotifyplus_home", "source") in ["Kitchen Speaker", "Down Stairs"] }}
 
   - binary_sensor:
       - name: "Music playing anywhere"

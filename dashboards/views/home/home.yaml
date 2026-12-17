@@ -67,9 +67,10 @@ sections:
           columns: 6
           rows: auto
       # Kitchen now-playing. The "Music playing" notice below covers the other
-      # rooms and hides while this tile shows.
+      # rooms and hides while this tile shows. Uses SpotifyPlus because the Echo
+      # entity can keep an old track (see packages/media_players.yaml).
       - type: tile
-        entity: media_player.kitchen_echo_dot
+        entity: media_player.spotifyplus_home
         name: Kitchen
         show_entity_picture: true
         state_content: [media_artist, media_title]
