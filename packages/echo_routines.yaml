@@ -139,19 +139,6 @@ script:
             target:
               entity_id: media_player.living_room_tv
 
-  tv_light_game_day:
-    alias: "TV Light Game Day"
-    description: Living Room TV lights in solid Gators orange.
-    icon: mdi:football
-    mode: single
-    sequence:
-      - action: light.turn_on
-        target:
-          entity_id: light.living_room_tv_lights
-        data:
-          rgb_color: [250, 70, 22]
-          brightness_pct: 100
-
   # ---- Voice entrypoints (exposed to Alexa as scenes) --------------
   touchdown:
     alias: "Touchdown"
@@ -180,7 +167,6 @@ script:
       - action: media_player.media_pause
         target:
           entity_id: media_player.kitchen_echo_dot
-      - action: script.tv_light_game_day
       - action: media_player.volume_set
         target:
           entity_id: media_player.kitchen_echo_dot
@@ -206,7 +192,6 @@ script:
         data:
           media_content_type: sound
           media_content_id: amzn_sfx_large_crowd_cheer_01
-      - action: script.tv_light_game_day
       - action: script.living_room_tv_on
       - action: media_player.volume_set
         target:
