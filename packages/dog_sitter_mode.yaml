@@ -1,0 +1,139 @@
+######################################################################
+# -------------------------------------------------------------------
+# Dog Sitter Mode - Runs the house on a lived-in schedule while the dog
+#  sitter stays over, so nobody needs to know the voice triggers.
+#
+#  While input_boolean.dog_sitter_mode is on:
+#   - 23:00 every night: common-area lights and the primary bedroom
+#     lights (Bedroom Light 1 and 2) off.
+#   - 00:00: all the Christmas lights off.
+#   - Patio light dusk to dawn (on at sunset, off at sunrise).
+#
+#  Sitter mode takes priority over vacation mode: someone is home, so the
+#  away (presence-simulation) schedule stands down and the normal
+#  schedule runs, even if vacation mode is also on. The conditions that
+#  enforce this live in packages/house_lighting.yaml (see its truth
+#  table); vacation mode itself is unchanged.
+#
+#  Half Bath Christmas Lights are Alexa-only, so the midnight step sends
+#  an Alexa Media Player text command through the Kitchen Echo Dot. The
+#  command must match the device's name in the Alexa app. The Echo may
+#  answer out loud ("OK"); if that's a problem at midnight, send it
+#  through another Echo. The step has continue_on_error so an offline
+#  Echo can't stop the rest. Alexa's own sunset/sunrise routine for those
+#  lights is unchanged. Disable dog_sitter_christmas_lights_off after the
+#  season with the other Christmas automations, or the Echo will report
+#  the unplugged Half Bath lights as not responding every midnight.
+#
+#  Deliberately left out: the Christmas Tree and Office Christmas Tree
+#  (Alexa-only), which stay on their Alexa schedules.
+#
+#  Voice entry: "Dog Sitter Mode Start" / "Dog Sitter Mode End" are
+#  exposed to Alexa as scenes, like the vacation pair.
+# -------------------------------------------------------------------
+######################################################################
+input_boolean:
+  dog_sitter_mode:
+    name: "Dog sitter mode"
+    icon: mdi:dog-side
+
+script:
+  dog_sitter_mode_start:
+    alias: "Dog Sitter Mode Start"
+    description: "Switches the house to the dog sitter schedule. Turns the patio on now if it's already dark."
+    icon: mdi:dog-side
+    mode: single
+    sequence:
+      - action: input_boolean.turn_on
+        target:
+          entity_id: input_boolean.dog_sitter_mode
+      - if:
+          - condition: state
+            entity_id: sun.sun
+            state: below_horizon
+        then:
+          - action: light.turn_on
+            target:
+              entity_id: light.patio_light
+
+  dog_sitter_mode_end:
+    alias: "Dog Sitter Mode End"
+    description: "Switches the house back to the normal (or vacation) schedule."
+    icon: mdi:dog-side
+    mode: single
+    sequence:
+      - action: input_boolean.turn_off
+        target:
+          entity_id: input_boolean.dog_sitter_mode
+
+automation:
+  - id: dog_sitter_lights_off_night
+    alias: Dog Sitter - Common area and bedroom lights off at 23:00
+    mode: single
+    triggers:
+      - trigger: time
+        at: "23:00:00"
+    conditions:
+      - condition: state
+        entity_id: input_boolean.dog_sitter_mode
+        state: "on"
+    actions:
+      - action: light.turn_off
+        target:
+          entity_id:
+            - light.common_area_lights
+            - light.bedroom_light_1
+            - light.bedroom_light_2
+
+  - id: dog_sitter_christmas_lights_off
+    alias: Dog Sitter - Christmas lights off at midnight
+    mode: single
+    triggers:
+      - trigger: time
+        at: "00:00:00"
+    conditions:
+      - condition: state
+        entity_id: input_boolean.dog_sitter_mode
+        state: "on"
+    actions:
+      - action: light.turn_off
+        target:
+          entity_id: light.christmas_lights
+      # Alexa-only device: ask Alexa to switch it off.
+      - action: media_player.play_media
+        continue_on_error: true
+        target:
+          entity_id: media_player.kitchen_echo_dot
+        data:
+          media_content_type: custom
+          media_content_id: turn off half bath christmas lights
+
+  - id: dog_sitter_patio_on
+    alias: Dog Sitter - Patio light on at sunset
+    mode: single
+    triggers:
+      - trigger: sun
+        event: sunset
+    conditions:
+      - condition: state
+        entity_id: input_boolean.dog_sitter_mode
+        state: "on"
+    actions:
+      - action: light.turn_on
+        target:
+          entity_id: light.patio_light
+
+  - id: dog_sitter_patio_off
+    alias: Dog Sitter - Patio light off at sunrise
+    mode: single
+    triggers:
+      - trigger: sun
+        event: sunrise
+    conditions:
+      - condition: state
+        entity_id: input_boolean.dog_sitter_mode
+        state: "on"
+    actions:
+      - action: light.turn_off
+        target:
+          entity_id: light.patio_light

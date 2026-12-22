@@ -15,7 +15,17 @@
 #   - Vacation on: evening lights on 30 min before sunset; common-area
 #     lights off 22:00, bedroom lights 22:30, patio 23:30.
 #   - Christmas lights run sunset to sunrise either way (the Alexa routine
-#     had no away check). Disable those two automations after the season.
+#     had no away check). Disable those two automations after the season,
+#     plus dog_sitter_christmas_lights_off (packages/dog_sitter_mode.yaml).
+#
+#  Dog sitter mode (packages/dog_sitter_mode.yaml) beats vacation mode:
+#  while the sitter stays, someone is home, so the normal schedule runs
+#  and the away schedule stands down. Which automations run:
+#   - evening lights on, common-area off: vacation off OR sitter on
+#   - patio off at night:                 vacation off AND sitter off
+#                                         (sitter mode runs it to sunrise)
+#   - away lights on / off:               vacation on AND sitter off
+#   - Christmas on / off:                 always
 #
 #  The "one hour later" patio step is its own time trigger, not a delay,
 #  so a restart or reload in between can't drop it.
@@ -102,7 +112,7 @@ light:
       - light.craft_room_christmas_lights_2
 
 automation:
-  # ---- Normal schedule (vacation mode off) -------------------------
+  # ---- Normal schedule (vacation off, or dog sitter on) -------------
   - id: lighting_evening_lights_on
     alias: Lighting - Evening lights on before sunset
     description: Turns the evening lights on 34 minutes before sunset, warm white at full brightness.
@@ -112,9 +122,14 @@ automation:
         event: sunset
         offset: "-00:34:00"
     conditions:
-      - condition: state
-        entity_id: input_boolean.vacation_mode
-        state: "off"
+      # Normal schedule: vacation off, or the dog sitter is staying.
+      - or:
+          - condition: state
+            entity_id: input_boolean.vacation_mode
+            state: "off"
+          - condition: state
+            entity_id: input_boolean.dog_sitter_mode
+            state: "on"
     actions:
       # The patio has no color temperature; turn it on plainly.
       - action: light.turn_on
@@ -145,9 +160,14 @@ automation:
         at: "00:00:00"
         id: weekend
     conditions:
-      - condition: state
-        entity_id: input_boolean.vacation_mode
-        state: "off"
+      # Normal schedule: vacation off, or the dog sitter is staying.
+      - or:
+          - condition: state
+            entity_id: input_boolean.vacation_mode
+            state: "off"
+          - condition: state
+            entity_id: input_boolean.dog_sitter_mode
+            state: "on"
       - or:
           - and:
               - condition: trigger
@@ -179,6 +199,10 @@ automation:
       - condition: state
         entity_id: input_boolean.vacation_mode
         state: "off"
+      # Sitter mode keeps the patio on until sunrise.
+      - condition: state
+        entity_id: input_boolean.dog_sitter_mode
+        state: "off"
       - or:
           - and:
               - condition: trigger
@@ -195,7 +219,7 @@ automation:
         target:
           entity_id: light.patio_light
 
-  # ---- Away schedule (vacation mode on) ----------------------------
+  # ---- Away schedule (vacation on, dog sitter off) -----------------
   - id: lighting_away_lights_on
     alias: Lighting - Away lights on before sunset
     description: While on vacation, turns the evening lights on 30 minutes before sunset.
@@ -208,6 +232,10 @@ automation:
       - condition: state
         entity_id: input_boolean.vacation_mode
         state: "on"
+      # Someone is home while the dog sitter stays.
+      - condition: state
+        entity_id: input_boolean.dog_sitter_mode
+        state: "off"
     actions:
       - action: light.turn_on
         target:
@@ -231,6 +259,10 @@ automation:
       - condition: state
         entity_id: input_boolean.vacation_mode
         state: "on"
+      # Someone is home while the dog sitter stays.
+      - condition: state
+        entity_id: input_boolean.dog_sitter_mode
+        state: "off"
     actions:
       - choose:
           - conditions:

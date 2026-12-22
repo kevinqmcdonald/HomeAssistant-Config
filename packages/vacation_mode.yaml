@@ -11,6 +11,9 @@
 #   - off: normal evening lights / lights-off schedule
 #   - on:  the away (presence-simulation) schedule
 #
+#  Dog sitter mode (packages/dog_sitter_mode.yaml) overrides this: while
+#  it's on, the away schedule stands down even if vacation mode is on.
+#
 #  Voice entry: the Alexa routines keep their phrases ("I'm going out of
 #  town", "I'm home from vacation", ...) and run the two scripts below,
 #  which are exposed to Alexa as scenes. Alexa's own Home/Away Modes
