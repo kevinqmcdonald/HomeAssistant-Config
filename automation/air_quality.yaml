@@ -17,11 +17,10 @@
   - action: script.send_notification_to_alexa
     metadata: {}
     data:
-      devices:
-      - 02b00f49f170bb978cfba6ebb3f3cc71
+      devices: "{{ [device_id('media_player.kitchen_echo_dot')] }}"
       message: Low air quality detected. Running the fan for the next half hour, then
         checking again
-      type: announce
+      type: tts
   - action: nest.set_fan_timer
     metadata: {}
     target:
