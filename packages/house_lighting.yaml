@@ -1,0 +1,283 @@
+######################################################################
+# -------------------------------------------------------------------
+# House Lighting - Light groups and the daily lighting schedule
+#
+#  Migrated from Alexa routines (2026-12): Lights On, Lights Off Weekday,
+#  Lights Off Weekend, Away Lights On, Away Lights Off, Christmas Lights
+#  On / Off. Alexa only knew its light groups by ID, so the members below
+#  were chosen by hand. Edit the groups, not the automations, to change
+#  which lights a schedule touches.
+#
+#  Schedule (input_boolean.vacation_mode, packages/vacation_mode.yaml):
+#   - Vacation off: evening lights on 34 min before sunset. Common-area
+#     lights off at 23:00 Sun-Thu nights and 00:00 on Fri/Sat nights;
+#     patio off one hour after that.
+#   - Vacation on: evening lights on 30 min before sunset; common-area
+#     lights off 22:00, bedroom lights 22:30, patio 23:30.
+#   - Christmas lights run sunset to sunrise either way (the Alexa routine
+#     had no away check). Disable those two automations after the season.
+#
+#  The "one hour later" patio step is its own time trigger, not a delay,
+#  so a restart or reload in between can't drop it.
+#
+#  Stayed in Alexa (devices HA doesn't have): the Half Bath Christmas
+#  lights (the Alexa Christmas Lights On/Off routines were trimmed to just
+#  those), the Christmas Tree and Office Christmas Tree schedules, and the
+#  bathroom heated-floor schedules.
+#
+#  light.christmas_lights must stay NOT exposed to Alexa: Alexa already
+#  has its own "Christmas lights" group (the Half Bath set), and two
+#  devices with one name make "Alexa, turn on Christmas lights" ambiguous.
+#
+#  Christmas light members are switch_as_x light wrappers around the smart
+#  plugs' switch entities, so they group with the real lights.
+#
+#  light.primary_bathroom_bulbs is the Inovelli switch's phantom dimmer
+#  (see packages/primary_bathroom_lighting.yaml); the bathroom is covered
+#  by the ZHA group entity instead.
+# -------------------------------------------------------------------
+######################################################################
+light:
+  # On before sunset (and on in the away schedule).
+  - platform: group
+    name: "Evening lights"
+    unique_id: evening_lights
+    entities:
+      - light.kitchen_light
+      - light.living_room_light
+      - light.dining_room_light
+      - light.office_light
+      - light.patio_light
+      - light.bedroom_light_1
+      - light.bedroom_light_2
+
+  # Off at night. The patio has its own later trigger.
+  - platform: group
+    name: "Common area lights"
+    unique_id: common_area_lights
+    entities:
+      - light.kitchen_light
+      - light.living_room_light
+      - light.living_room_reading_light
+      - light.living_room_tv_lights
+      - light.dining_room_light
+      - light.office_light
+
+  # "Turn off all lights" at bedtime. Leaves out screens (browser_mod,
+  # iPad/iPhone), the SleepNumber bed light (the bedtime scene handles
+  # it), the oven light and the individual bathroom bulbs.
+  - platform: group
+    name: "All house lights"
+    unique_id: all_house_lights
+    entities:
+      - light.kitchen_light
+      - light.living_room_light
+      - light.living_room_reading_light
+      - light.living_room_tv_lights
+      - light.dining_room_light
+      - light.pantry_light
+      - light.laundry_room_light
+      - light.primary_closet_light
+      - light.bedroom_light_1
+      - light.bedroom_light_2
+      - light.zigbee_antenna_zbt_2_primary_bathroom_lights
+      - light.office_light
+      - light.guest_bedroom_1_lamp
+      - light.patio_light
+      - light.dining_room_christmas_lights_1
+      - light.dining_room_christmas_lights_2
+      - light.craft_room_christmas_lights_socket_1
+      - light.craft_room_christmas_lights_2
+      - light.guest_bedroom_christmas_lights
+
+  - platform: group
+    name: "Christmas lights"
+    unique_id: christmas_lights
+    entities:
+      - light.guest_bedroom_christmas_lights_guest_bedroom_christmas_lights_1
+      - light.guest_bedroom_christmas_lights_guest_bedroom_christmas_lights_2
+      - light.dining_room_christmas_lights_1
+      - light.dining_room_christmas_lights_2
+      - light.craft_room_christmas_lights_socket_1
+      - light.craft_room_christmas_lights_2
+
+automation:
+  # ---- Normal schedule (vacation mode off) -------------------------
+  - id: lighting_evening_lights_on
+    alias: Lighting - Evening lights on before sunset
+    description: Turns the evening lights on 34 minutes before sunset, warm white at full brightness.
+    mode: single
+    triggers:
+      - trigger: sun
+        event: sunset
+        offset: "-00:34:00"
+    conditions:
+      - condition: state
+        entity_id: input_boolean.vacation_mode
+        state: "off"
+    actions:
+      # The patio has no color temperature; turn it on plainly.
+      - action: light.turn_on
+        target:
+          entity_id: light.patio_light
+      - action: light.turn_on
+        target:
+          entity_id:
+            - light.kitchen_light
+            - light.living_room_light
+            - light.dining_room_light
+            - light.office_light
+            - light.bedroom_light_1
+            - light.bedroom_light_2
+        data:
+          color_temp_kelvin: 2700
+          brightness_pct: 100
+
+  - id: lighting_common_area_lights_off
+    alias: Lighting - Common area lights off at night
+    description: 23:00 on Sun-Thu nights, 00:00 on Fri and Sat nights.
+    mode: single
+    triggers:
+      - trigger: time
+        at: "23:00:00"
+        id: weeknight
+      - trigger: time
+        at: "00:00:00"
+        id: weekend
+    conditions:
+      - condition: state
+        entity_id: input_boolean.vacation_mode
+        state: "off"
+      - or:
+          - and:
+              - condition: trigger
+                id: weeknight
+              - condition: time
+                weekday: [sun, mon, tue, wed, thu]
+          - and:
+              - condition: trigger
+                id: weekend
+              - condition: time
+                weekday: [sat, sun]
+    actions:
+      - action: light.turn_off
+        target:
+          entity_id: light.common_area_lights
+
+  - id: lighting_patio_light_off
+    alias: Lighting - Patio light off an hour after the house
+    description: 00:00 Mon-Fri (after a 23:00 lights-off), 01:00 Sat and Sun (after a midnight lights-off).
+    mode: single
+    triggers:
+      - trigger: time
+        at: "00:00:00"
+        id: weeknight
+      - trigger: time
+        at: "01:00:00"
+        id: weekend
+    conditions:
+      - condition: state
+        entity_id: input_boolean.vacation_mode
+        state: "off"
+      - or:
+          - and:
+              - condition: trigger
+                id: weeknight
+              - condition: time
+                weekday: [mon, tue, wed, thu, fri]
+          - and:
+              - condition: trigger
+                id: weekend
+              - condition: time
+                weekday: [sat, sun]
+    actions:
+      - action: light.turn_off
+        target:
+          entity_id: light.patio_light
+
+  # ---- Away schedule (vacation mode on) ----------------------------
+  - id: lighting_away_lights_on
+    alias: Lighting - Away lights on before sunset
+    description: While on vacation, turns the evening lights on 30 minutes before sunset.
+    mode: single
+    triggers:
+      - trigger: sun
+        event: sunset
+        offset: "-00:30:00"
+    conditions:
+      - condition: state
+        entity_id: input_boolean.vacation_mode
+        state: "on"
+    actions:
+      - action: light.turn_on
+        target:
+          entity_id: light.evening_lights
+
+  - id: lighting_away_lights_off
+    alias: Lighting - Away lights off in stages
+    description: While on vacation, common areas off at 22:00, bedroom at 22:30, patio at 23:30.
+    mode: single
+    triggers:
+      - trigger: time
+        at: "22:00:00"
+        id: common_areas
+      - trigger: time
+        at: "22:30:00"
+        id: bedroom
+      - trigger: time
+        at: "23:30:00"
+        id: patio
+    conditions:
+      - condition: state
+        entity_id: input_boolean.vacation_mode
+        state: "on"
+    actions:
+      - choose:
+          - conditions:
+              - condition: trigger
+                id: common_areas
+            sequence:
+              - action: light.turn_off
+                target:
+                  entity_id:
+                    - light.common_area_lights
+                    - light.craft_room_christmas_lights_2
+          - conditions:
+              - condition: trigger
+                id: bedroom
+            sequence:
+              - action: light.turn_off
+                target:
+                  entity_id:
+                    - light.bedroom_light_1
+                    - light.bedroom_light_2
+          - conditions:
+              - condition: trigger
+                id: patio
+            sequence:
+              - action: light.turn_off
+                target:
+                  entity_id: light.patio_light
+
+  # ---- Christmas lights --------------------------------------------
+  - id: lighting_christmas_lights_on
+    alias: Lighting - Christmas lights on at sunset
+    mode: single
+    triggers:
+      - trigger: sun
+        event: sunset
+    actions:
+      - action: light.turn_on
+        target:
+          entity_id: light.christmas_lights
+
+  - id: lighting_christmas_lights_off
+    alias: Lighting - Christmas lights off at sunrise
+    mode: single
+    triggers:
+      - trigger: sun
+        event: sunrise
+    actions:
+      - action: light.turn_off
+        target:
+          entity_id: light.christmas_lights

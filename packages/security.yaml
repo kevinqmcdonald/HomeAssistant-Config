@@ -13,6 +13,10 @@
 #  - Unlocked is deliberately NOT part of "Is any entry sensor open". That
 #    sensor means doors/windows/gate open; the dashboard shows the lock as
 #    its own status.
+#
+#  Gate announcement (migrated from the Alexa "Gate Sensor opens" routine,
+#  2026-12): the Kitchen Echo Dot says "Gate opened". Disarmed or armed,
+#  same as the Alexa routine did.
 # -------------------------------------------------------------------
 ######################################################################
 binary_sensor:
@@ -111,3 +115,19 @@ template:
         state: >
           {{ (states("sensor.minimum_sensor_battery_2") | int(100) <= 25) or
              (states("sensor.minimum_keypad_battery_2") | int(100) <= 25) }}
+
+automation:
+  - id: security_backyard_gate_opened_announcement
+    alias: Security - Announce when the backyard gate opens
+    description: The Kitchen Echo Dot says "Gate opened".
+    mode: single
+    triggers:
+      - trigger: door.opened
+        target:
+          entity_id: binary_sensor.backyard_gate_sensor
+    actions:
+      - action: script.send_notification_to_alexa
+        data:
+          devices: "{{ [device_id('media_player.kitchen_echo_dot')] }}"
+          message: "Gate opened"
+          type: tts

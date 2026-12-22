@@ -1,0 +1,437 @@
+######################################################################
+# -------------------------------------------------------------------
+# Echo Routines - What used to be Alexa routines, as HA scripts and
+#  automations. Alexa is only the voice entrypoint now.
+#
+#  Migrated 2026-12. How a voice routine works now:
+#   - The Alexa routine keeps only its phrases and ONE action: run the
+#     matching script below, which Nabu Casa exposes to Alexa as a scene.
+#   - All logic lives here. Don't add steps back to the Alexa routine.
+#   - "Good Morning" keeps Alexa's voice-ID condition in the Alexa routine.
+#   - "Game Start: Florida Gators Football" keeps its Alexa sports-skill
+#     trigger (HA has no equivalent without a new HACS install).
+#
+#  Which Echo answers:
+#   - Routines that replied on "the device you spoke to" call
+#     script.echo_last_called, which refreshes Alexa Media Player's
+#     last_called flag and returns the media_player that heard the
+#     command (members of media_player.home_speakers, defined in
+#     packages/media_players.yaml). It falls back to the Kitchen Echo Dot,
+#     e.g. when a script is run from the HA UI.
+#   - Routines that always used one fixed Echo keep it: the Kitchen Echo
+#     Dot for the Gators routines, the Office Echo Dot for the weekday
+#     morning briefing.
+#
+#  Alexa-only features through Alexa Media Player:
+#   - speech: script.send_notification_to_alexa (blueprint, takes device
+#     ids, so targets go through device_id())
+#   - media_player.play_media content types: "sound" (Alexa sound library
+#     ids), "sequence" (built-in Alexa routines such as
+#     Alexa.Weather.Play), "custom" (a text command, as if spoken), and
+#     "SPOTIFY" (search phrase)
+#   - Do Not Disturb: the switch.*_do_not_disturb entities
+#   Sequences sent back to back can cut each other off, so the briefing
+#   waits between steps. Tune the delays if a step gets clipped.
+#
+#  The Govee DIY scenes the Alexa routines used on the TV light aren't
+#  available in HA, so "game day" is solid Gators orange and the
+#  touchdown celebration uses the light's "energetic" effect.
+#
+#  The Living Room TV (SmartThings) is unavailable while it's off, so
+#  HA usually can't wake it. script.living_room_tv_on falls back to
+#  asking Alexa (which reaches the TV through its own SmartThings link).
+#
+#  Stayed in Alexa because they use devices HA doesn't have: Taking a
+#  shower, Reset Bathroom (bathroom floor thermostat) and merry christmas
+#  (Christmas Tree).
+# -------------------------------------------------------------------
+######################################################################
+timer:
+  dinner_dnd:
+    name: "Dinner Do Not Disturb"
+    icon: mdi:silverware-fork-knife
+    duration: "00:30:00"
+    restore: true
+
+script:
+  # ---- Helpers (not exposed to Alexa) ------------------------------
+  echo_last_called:
+    alias: "Echo - Last called Echo"
+    description: >-
+      Returns {entity_id: ...} for the Echo that heard the most recent voice
+      command. Falls back to the Kitchen Echo Dot.
+    icon: mdi:account-voice
+    mode: parallel
+    sequence:
+      - action: alexa_media.update_last_called
+      # The refresh is asynchronous; give the flag time to move.
+      - delay:
+          seconds: 2
+      - variables:
+          result:
+            entity_id: >-
+              {{ state_attr('media_player.home_speakers', 'entity_id') | default([], true)
+                 | select('is_state_attr', 'last_called', true) | first
+                 | default('media_player.kitchen_echo_dot', true) }}
+      - stop: "Found the last-called Echo"
+        response_variable: result
+
+  echo_morning_briefing:
+    alias: "Echo - Morning briefing"
+    description: Greeting, weather and today's calendar on one Echo.
+    icon: mdi:weather-sunset-up
+    mode: queued
+    fields:
+      echo:
+        name: Echo
+        required: true
+        selector:
+          entity:
+            domain: media_player
+            integration: alexa_media
+      greeting:
+        name: Greeting
+        required: true
+        selector:
+          text:
+    sequence:
+      - action: script.send_notification_to_alexa
+        data:
+          devices: "{{ [device_id(echo)] }}"
+          message: "{{ greeting }}"
+          type: tts
+      - delay:
+          seconds: 4
+      - action: media_player.play_media
+        target:
+          entity_id: "{{ echo }}"
+        data:
+          media_content_type: sequence
+          media_content_id: Alexa.Weather.Play
+      - delay:
+          seconds: 30
+      - action: media_player.play_media
+        target:
+          entity_id: "{{ echo }}"
+        data:
+          media_content_type: sequence
+          media_content_id: Alexa.Calendar.PlayToday
+
+  living_room_tv_on:
+    alias: "Living Room TV On"
+    description: Turns the Living Room TV on through HA, or through Alexa when HA can't reach it.
+    icon: mdi:television
+    mode: single
+    sequence:
+      - if:
+          - condition: state
+            entity_id: media_player.living_room_tv
+            state: unavailable
+        then:
+          - action: media_player.play_media
+            target:
+              entity_id: media_player.kitchen_echo_dot
+            data:
+              media_content_type: custom
+              media_content_id: turn on living room TV
+        else:
+          - action: media_player.turn_on
+            target:
+              entity_id: media_player.living_room_tv
+
+  tv_light_game_day:
+    alias: "TV Light Game Day"
+    description: Living Room TV lights in solid Gators orange.
+    icon: mdi:football
+    mode: single
+    sequence:
+      - action: light.turn_on
+        target:
+          entity_id: light.living_room_tv_lights
+        data:
+          rgb_color: [250, 70, 22]
+          brightness_pct: 100
+
+  # ---- Voice entrypoints (exposed to Alexa as scenes) --------------
+  touchdown:
+    alias: "Touchdown"
+    description: "Voice entry for \"touchdown\". Fight song with a light show on the Kitchen Echo."
+    icon: mdi:football
+    mode: single
+    sequence:
+      - action: media_player.volume_set
+        target:
+          entity_id: media_player.kitchen_echo_dot
+        data:
+          volume_level: 0.6
+      - action: light.turn_on
+        target:
+          entity_id: light.living_room_tv_lights
+        data:
+          effect: energetic
+      - action: media_player.play_media
+        target:
+          entity_id: media_player.kitchen_echo_dot
+        data:
+          media_content_type: SPOTIFY
+          media_content_id: Florida Gator Fight Song
+      - delay:
+          seconds: 27
+      - action: media_player.media_pause
+        target:
+          entity_id: media_player.kitchen_echo_dot
+      - action: script.tv_light_game_day
+      - action: media_player.volume_set
+        target:
+          entity_id: media_player.kitchen_echo_dot
+        data:
+          volume_level: 0.5
+
+  game_day:
+    alias: "Game Day"
+    description: "Voice entry for \"it's game day\". Cheer, TV on, TV lights in Gators orange."
+    icon: mdi:football
+    mode: single
+    sequence:
+      - action: script.send_notification_to_alexa
+        data:
+          devices: "{{ [device_id('media_player.kitchen_echo_dot')] }}"
+          message: "Go Gators!"
+          type: tts
+      - delay:
+          seconds: 2
+      - action: media_player.play_media
+        target:
+          entity_id: media_player.kitchen_echo_dot
+        data:
+          media_content_type: sound
+          media_content_id: amzn_sfx_large_crowd_cheer_01
+      - action: script.tv_light_game_day
+      - action: script.living_room_tv_on
+      - action: media_player.volume_set
+        target:
+          entity_id: media_player.kitchen_echo_dot
+        data:
+          volume_level: 0.29
+
+  gators_game_start:
+    alias: "Gators Game Start"
+    description: Run by the Alexa sports trigger. Heads-up announcement, then game day 10 minutes later.
+    icon: mdi:football
+    mode: single
+    sequence:
+      - action: script.send_notification_to_alexa
+        data:
+          devices: "{{ state_attr('media_player.home_speakers', 'entity_id') | map('device_id') | list }}"
+          message: "Florida Football starting soon!"
+          type: announce
+      - delay:
+          minutes: 10
+      - action: script.game_day
+
+  dinner_time:
+    alias: "Dinner Time"
+    description: "Voice entry for \"it's dinner time\". Announcement, 30 minutes of Do Not Disturb, dinner music."
+    icon: mdi:silverware-fork-knife
+    mode: single
+    sequence:
+      - action: script.echo_last_called
+        response_variable: last_called
+      - action: script.send_notification_to_alexa
+        data:
+          devices: "{{ state_attr('media_player.home_speakers', 'entity_id') | map('device_id') | list }}"
+          message: "It's time for dinner"
+          type: announce
+      # Let the announcement play before Do Not Disturb goes on.
+      - delay:
+          seconds: 5
+      - action: switch.turn_on
+        target:
+          entity_id:
+            - switch.kitchen_echo_dot_do_not_disturb
+            - switch.office_echo_dot_do_not_disturb_2
+            - switch.primary_bedroom_echo_show_do_not_disturb_2
+      - action: timer.start
+        target:
+          entity_id: timer.dinner_dnd
+      - action: media_player.volume_set
+        target:
+          entity_id: "{{ last_called.entity_id }}"
+        data:
+          volume_level: 0.5
+      - action: media_player.play_media
+        target:
+          entity_id: "{{ last_called.entity_id }}"
+        data:
+          media_content_type: SPOTIFY
+          media_content_id: dinner music
+
+  time_for_bed:
+    alias: "Time for Bed"
+    description: "Voice entry for \"it's bedtime\". Lights off, bedroom bedtime scene, alarm armed home, thunderstorm sounds."
+    icon: mdi:bed-clock
+    mode: single
+    sequence:
+      - action: script.echo_last_called
+        response_variable: last_called
+      - action: media_player.play_media
+        target:
+          entity_id: "{{ last_called.entity_id }}"
+        data:
+          media_content_type: sequence
+          media_content_id: Alexa.GoodNight.Play
+      - action: light.turn_off
+        target:
+          entity_id: light.all_house_lights
+      - action: scene.turn_on
+        target:
+          entity_id: scene.primary_bedroom_bedtime
+      - if:
+          - condition: state
+            entity_id: alarm_control_panel.home_alarm
+            state: disarmed
+        then:
+          - action: alarm_control_panel.alarm_arm_home
+            target:
+              entity_id: alarm_control_panel.home_alarm
+      # Let the good-night message finish if it played on the Echo Show.
+      - delay:
+          seconds: 10
+      - action: media_player.play_media
+        target:
+          entity_id: media_player.primary_bedroom_echo_show_2
+        data:
+          media_content_type: custom
+          media_content_id: play thunderstorm sounds
+
+  bedroom_lights_normal:
+    alias: "Bedroom Lights Normal"
+    description: "Voice entry for \"set bedroom lights to normal\". Soft white (2700 K)."
+    icon: mdi:lightbulb-on
+    mode: single
+    sequence:
+      - action: light.turn_on
+        target:
+          entity_id:
+            - light.bedroom_light_1
+            - light.bedroom_light_2
+        data:
+          color_temp_kelvin: 2700
+
+  living_room_watching_tv:
+    alias: "Living Room Watching TV"
+    description: "Voice entry for \"we're watching TV\". TV on, warm TV lights and reading light, main light off."
+    icon: mdi:television-classic
+    mode: single
+    sequence:
+      - action: light.turn_on
+        target:
+          entity_id: light.living_room_tv_lights
+        data:
+          color_temp_kelvin: 2200
+      - action: light.turn_on
+        target:
+          entity_id: light.living_room_reading_light
+      - action: light.turn_off
+        target:
+          entity_id: light.living_room_light
+      - action: script.living_room_tv_on
+
+  living_room_done_watching_tv:
+    alias: "Living Room Done Watching TV"
+    description: "Voice entry for \"I'm done watching TV\". TV, TV lights and reading light off, main light on."
+    icon: mdi:television-off
+    mode: single
+    sequence:
+      - action: light.turn_off
+        target:
+          entity_id:
+            - light.living_room_tv_lights
+            - light.living_room_reading_light
+      - action: light.turn_on
+        target:
+          entity_id: light.living_room_light
+      - if:
+          - condition: state
+            entity_id: media_player.living_room_tv
+            state: "on"
+        then:
+          - action: media_player.turn_off
+            target:
+              entity_id: media_player.living_room_tv
+
+  good_morning:
+    alias: "Good Morning"
+    description: "Voice entry for \"good morning\". Greeting, weather, calendar and delivery updates on the Echo you spoke to."
+    icon: mdi:weather-sunny
+    mode: single
+    sequence:
+      - action: script.echo_last_called
+        response_variable: last_called
+      - action: script.echo_morning_briefing
+        data:
+          echo: "{{ last_called.entity_id }}"
+          greeting: "Good morning, sunshine!"
+      - delay:
+          seconds: 20
+      - action: media_player.play_media
+        target:
+          entity_id: "{{ last_called.entity_id }}"
+        data:
+          media_content_type: custom
+          media_content_id: where's my stuff
+
+automation:
+  - id: echo_dinner_dnd_off
+    alias: Echo - Dinner Do Not Disturb off
+    description: Turns Do Not Disturb back off when the 30-minute dinner timer ends.
+    mode: single
+    triggers:
+      - trigger: event
+        event_type: timer.finished
+        event_data:
+          entity_id: timer.dinner_dnd
+    actions:
+      - action: switch.turn_off
+        target:
+          entity_id:
+            - switch.kitchen_echo_dot_do_not_disturb
+            - switch.office_echo_dot_do_not_disturb_2
+            - switch.primary_bedroom_echo_show_do_not_disturb_2
+
+  - id: echo_weekday_office_morning
+    alias: Echo - Weekday morning briefing in the office
+    description: 08:20 weekdays, briefing on the Office Echo Dot, then Do Not Disturb until 17:00.
+    mode: single
+    triggers:
+      - trigger: time
+        at: "08:20:00"
+        id: briefing
+      - trigger: time
+        at: "17:00:00"
+        id: workday_over
+    conditions:
+      - condition: time
+        weekday: [mon, tue, wed, thu, fri]
+    actions:
+      - choose:
+          - conditions:
+              - condition: trigger
+                id: briefing
+            sequence:
+              - action: script.echo_morning_briefing
+                data:
+                  echo: media_player.office_echo_dot_2
+                  greeting: "Good morning!"
+              - delay:
+                  seconds: 20
+              - action: switch.turn_on
+                target:
+                  entity_id: switch.office_echo_dot_do_not_disturb_2
+          - conditions:
+              - condition: trigger
+                id: workday_over
+            sequence:
+              - action: switch.turn_off
+                target:
+                  entity_id: switch.office_echo_dot_do_not_disturb_2

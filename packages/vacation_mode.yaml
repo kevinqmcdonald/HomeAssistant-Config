@@ -1,0 +1,47 @@
+######################################################################
+# -------------------------------------------------------------------
+# Vacation Mode - One switch that tells the house nobody is home for a
+#  while, and the voice scripts that flip it.
+#
+#  Replaces the Alexa "Away Mode Routines" / "Home Mode Routines" pair
+#  (migrated 2026-12). Those routines enabled and disabled the lighting
+#  routines one by one with "Alexa, enable/disable <routine>" text
+#  commands. Here the lighting schedules in packages/house_lighting.yaml
+#  check input_boolean.vacation_mode instead:
+#   - off: normal evening lights / lights-off schedule
+#   - on:  the away (presence-simulation) schedule
+#
+#  Voice entry: the Alexa routines keep their phrases ("I'm going out of
+#  town", "I'm home from vacation", ...) and run the two scripts below,
+#  which are exposed to Alexa as scenes. Alexa's own Home/Away Modes
+#  trigger was dropped on purpose: one source of truth.
+#
+#  The old routines also toggled a "bedroom fan routine" that no longer
+#  exists in Alexa, so that step was not carried over.
+# -------------------------------------------------------------------
+######################################################################
+input_boolean:
+  vacation_mode:
+    name: "Vacation mode"
+    icon: mdi:bag-suitcase
+
+script:
+  vacation_mode_start:
+    alias: "Vacation Mode Start"
+    description: "Voice entry for \"I'm going out of town\". Switches the lighting to the away schedule."
+    icon: mdi:bag-suitcase
+    mode: single
+    sequence:
+      - action: input_boolean.turn_on
+        target:
+          entity_id: input_boolean.vacation_mode
+
+  vacation_mode_end:
+    alias: "Vacation Mode End"
+    description: "Voice entry for \"I'm home from vacation\". Switches the lighting back to the normal schedule."
+    icon: mdi:home-import-outline
+    mode: single
+    sequence:
+      - action: input_boolean.turn_off
+        target:
+          entity_id: input_boolean.vacation_mode
