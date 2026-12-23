@@ -287,7 +287,7 @@ script:
           entity_id: media_player.primary_bedroom_echo_show_2
         data:
           media_content_type: custom
-          media_content_id: play thunderstorm sounds
+          media_content_id: play thunderstorms from alexa ambient sounds
 
   bedroom_lights_normal:
     alias: "Bedroom Lights Normal"
